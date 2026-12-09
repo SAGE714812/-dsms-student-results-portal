@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSMS | Recycle Bin</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f5fa;color:#17233d}
+header{background:#10264b;color:white;text-align:center;padding:23px;border-bottom:5px solid #d6ad45}
+header h1{font-size:22px;margin-bottom:7px}
+header p{color:#f3d77e;font-size:13px}
+main{width:95%;max-width:1150px;margin:30px auto}
+.panel{background:white;padding:24px;border-radius:10px;box-shadow:0 4px 15px #0000000b;margin-bottom:20px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h2{color:#10264b}
+input{width:100%;padding:13px;border:1px solid #ccd3df;border-radius:6px;font-size:14px;margin:20px 0}
+button,.btn{padding:11px 16px;border:0;border-radius:6px;background:#10264b;color:white;font-weight:bold;cursor:pointer;text-decoration:none;font-size:13px}
+.green{background:#176b35}
+.grey{background:#667085}
+.red{background:#a52828}
+button:disabled{opacity:.5;cursor:not-allowed}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e1e6ef;font-size:13px}
+th{background:#10264b;color:white}
+.actions{display:flex;gap:7px}
+.message{margin-top:15px;padding:12px;border-radius:6px;display:none;font-size:13px;line-height:1.5}
+.error{display:block;background:#fdecec;color:#a52828}
+.success{display:block;background:#e7f6ec;color:#176b35}
+footer{text-align:center;padding:25px;color:#667085;font-size:12px}
+@media(max-width:600px){.panel{padding:17px}.topbar{align-items:flex-start}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>DELIGHT STARDOM MODEL SCHOOL</h1>
+<p>Chosen and Destined for Greatness</p>
+</header>
+
+<main>
+
+<div class="panel">
+
+<div class="topbar">
+<h2>Student Recycle Bin</h2>
+<a href="adml.html" class="btn">Back to Dashboard</a>
+</div>
+
+<p style="margin-top:15px;color:#667085;font-size:14px;line-height:1.6">
+Deleted students are stored here. Restore a student to return the record
+to All Students. Their existing results are preserved.
+</p>
+
+<input
+type="search"
+id="searchInput"
+placeholder="Search deleted student by ID or name"
+>
+
+<div id="message" class="message"></div>
+
+<div class="table-wrap">
+
+<table>
+<thead>
+<tr>
+<th>S/N</th>
+<th>Student ID</th>
+<th>Full Name</th>
+<th>Class</th>
+<th>Sex</th>
+<th>Deleted Date</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="recycleTable">
+<tr><td colspan="7">Loading...</td></tr>
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</main>
+
+<footer>
+&copy; 2026 Delight Stardom Model School. All Rights Reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="recycle-bin.js"></script>
+
+</body>
+</html>

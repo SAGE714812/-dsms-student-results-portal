@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSMS | All Students</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f5fa;color:#17233d}
+header{background:#10264b;color:white;text-align:center;padding:23px;border-bottom:5px solid #d6ad45}
+header h1{font-size:22px;margin-bottom:7px}
+header p{color:#f3d77e;font-size:13px}
+main{width:95%;max-width:1150px;margin:30px auto}
+.panel{background:white;padding:24px;border-radius:10px;box-shadow:0 4px 15px #0000000b;margin-bottom:20px}
+h2{color:#10264b;margin-bottom:18px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}
+.stat{background:#f2f5fa;padding:17px;border-left:4px solid #d6ad45;border-radius:7px}
+.stat p{font-size:13px;color:#667085}
+.stat h3{font-size:24px;color:#10264b;margin-top:8px}
+.filters{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;margin:20px 0}
+input,select{width:100%;padding:12px;border:1px solid #ccd3df;border-radius:6px;font-size:14px}
+button,.btn{padding:11px 16px;border:0;border-radius:6px;background:#10264b;color:white;font-weight:bold;cursor:pointer;text-decoration:none;font-size:13px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.gold{background:#b88922}
+.red{background:#a52828}
+.green{background:#176b35}
+.grey{background:#667085}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:800px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e1e6ef;font-size:13px}
+th{background:#10264b;color:white}
+.status{padding:5px 9px;border-radius:15px;font-size:11px;font-weight:bold}
+.active{background:#e7f6ec;color:#176b35}
+.inactive{background:#fdecec;color:#a52828}
+.deleted{background:#fff0d1;color:#8a5b00}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:8px 10px}
+.message{margin-top:15px;padding:12px;border-radius:6px;display:none;line-height:1.5;font-size:13px}
+.error{display:block;background:#fdecec;color:#a52828}
+.success{display:block;background:#e7f6ec;color:#176b35}
+footer{text-align:center;padding:25px;color:#667085;font-size:12px}
+.hidden{display:none!important}
+@media(max-width:650px){.filters{grid-template-columns:1fr}.topbar{align-items:flex-start}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>DELIGHT STARDOM MODEL SCHOOL</h1>
+<p>Chosen and Destined for Greatness</p>
+</header>
+
+<main>
+
+<div class="panel">
+<div class="topbar">
+<h2>All Students</h2>
+<a href="adml.html" class="btn">Back to Dashboard</a>
+</div>
+
+<div class="stats">
+<div class="stat"><p>Active Students</p><h3 id="activeCount">--</h3></div>
+<div class="stat"><p>Inactive Students</p><h3 id="inactiveCount">--</h3></div>
+<div class="stat"><p>Deleted Students</p><h3 id="deletedCount">--</h3></div>
+<div class="stat"><p>Total Students</p><h3 id="totalCount">--</h3></div>
+</div>
+</div>
+
+<div class="panel">
+
+<div class="topbar">
+<h2>Student Records</h2>
+<div>
+<a href="register-student.html" class="btn">+ Register Student</a>
+<a href="recycle-bin.html" class="btn gold">Recycle Bin</a>
+</div>
+</div>
+
+<div class="filters">
+<input id="searchInput" type="search" placeholder="Search Student ID or name">
+<select id="classFilter">
+<option value="">All Classes</option>
+</select>
+<button id="refreshButton">Refresh</button>
+</div>
+
+<div id="message" class="message"></div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>S/N</th>
+<th>Student ID</th>
+<th>Full Name</th>
+<th>Class</th>
+<th>Sex</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="studentsTable">
+<tr><td colspan="7">Loading students...</td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+
+<!-- EDIT STUDENT -->
+
+<div class="panel hidden" id="editPanel">
+<h2>Edit Student Details</h2>
+
+<form id="editForm">
+<input type="hidden" id="editUuid">
+
+<label>Student ID</label>
+<input id="editStudentId" required>
+
+<label>Full Name</label>
+<input id="editFullName" required>
+
+<label>Class</label>
+<input id="editClassName" required>
+
+<label>Sex</label>
+<select id="editSex" required>
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+</select>
+
+<label>Status</label>
+<select id="editStatus" required>
+<option value="active">Active</option>
+<option value="inactive">Inactive</option>
+</select>
+
+<button type="submit" id="updateButton">Save Changes</button>
+<button type="button" class="grey" id="cancelEdit">Cancel</button>
+</form>
+</div>
+
+</main>
+
+<footer>&copy; 2026 Delight Stardom Model School. All Rights Reserved.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="all-students.js"></script>
+
+</body>
+</html>

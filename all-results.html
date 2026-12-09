@@ -1,0 +1,445 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSMS | All Students' Results</title>
+
+<style>
+:root {
+    --navy:#10264b;
+    --navy2:#183967;
+    --gold:#d6ad45;
+    --bg:#f2f5fa;
+    --white:#fff;
+    --text:#17233d;
+    --muted:#667085;
+    --border:#e1e6ef;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body {
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+
+header {
+    background:var(--navy);
+    color:white;
+    text-align:center;
+    padding:23px 15px;
+    border-bottom:5px solid var(--gold);
+}
+
+header h1 {
+    font-size:22px;
+    margin-bottom:7px;
+}
+
+header p {
+    color:#f3d77e;
+    font-size:13px;
+}
+
+main {
+    width:95%;
+    max-width:1400px;
+    margin:30px auto;
+}
+
+.panel {
+    background:white;
+    padding:24px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 4px 15px #0000000b;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:18px;
+}
+
+h2 {
+    color:var(--navy);
+    font-size:21px;
+}
+
+label {
+    display:block;
+    font-weight:bold;
+    font-size:14px;
+    margin-bottom:8px;
+}
+
+.form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+}
+
+select,input {
+    width:100%;
+    padding:13px;
+    border:1px solid #ccd3df;
+    border-radius:6px;
+    font-size:14px;
+    background:white;
+}
+
+button,.btn {
+    display:inline-block;
+    padding:12px 17px;
+    border:0;
+    border-radius:6px;
+    background:var(--navy);
+    color:white;
+    font-weight:bold;
+    font-size:13px;
+    cursor:pointer;
+    text-decoration:none;
+}
+
+button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.gold {
+    background:#b88922;
+}
+
+.grey {
+    background:#667085;
+}
+
+.green {
+    background:#176b35;
+}
+
+.info {
+    background:#eaf1fc;
+    color:var(--navy);
+    padding:14px;
+    margin-top:18px;
+    border-radius:6px;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.message {
+    display:none;
+    margin-top:15px;
+    padding:13px;
+    border-radius:6px;
+    font-size:13px;
+    line-height:1.5;
+}
+
+.success {
+    display:block;
+    background:#e7f6ec;
+    color:#176b35;
+}
+
+.error {
+    display:block;
+    background:#fdecec;
+    color:#a52828;
+}
+
+.status {
+    display:block;
+    background:#eaf1fc;
+    color:var(--navy);
+}
+
+.summary {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:15px;
+    margin:20px 0;
+}
+
+.summary-card {
+    background:#f2f5fa;
+    padding:17px;
+    border-radius:7px;
+}
+
+.summary-card p {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.summary-card strong {
+    display:block;
+    color:var(--navy);
+    font-size:25px;
+    margin-top:8px;
+}
+
+.table-wrap {
+    overflow-x:auto;
+    margin-top:20px;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:800px;
+}
+
+th,td {
+    padding:12px 10px;
+    border:1px solid var(--border);
+    text-align:center;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+th {
+    background:var(--navy);
+    color:white;
+}
+
+td.name {
+    text-align:left;
+    font-weight:bold;
+}
+
+tbody tr:nth-child(even) {
+    background:#f8faff;
+}
+
+.search-box {
+    max-width:350px;
+    margin-top:18px;
+}
+
+.actions {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+footer {
+    text-align:center;
+    padding:25px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+@media(max-width:600px) {
+    .form-grid {
+        grid-template-columns:1fr;
+    }
+
+    .panel {
+        padding:16px;
+    }
+
+    h2 {
+        font-size:18px;
+    }
+}
+
+@media print {
+    body {
+        background:white;
+    }
+
+    header {
+        background:white;
+        color:black;
+        border-bottom:3px solid black;
+    }
+
+    header p {
+        color:black;
+    }
+
+    main {
+        width:100%;
+        margin:10px auto;
+    }
+
+    .no-print {
+        display:none !important;
+    }
+
+    .panel {
+        box-shadow:none;
+        padding:5px;
+    }
+
+    table {
+        min-width:0;
+    }
+
+    th,td {
+        font-size:9px;
+        padding:6px 3px;
+        color:black;
+    }
+
+    th {
+        background:#ddd !important;
+        color:black !important;
+    }
+
+    .summary-card {
+        border:1px solid #aaa;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>DELIGHT STARDOM MODEL SCHOOL</h1>
+    <p>Chosen and Destined for Greatness</p>
+</header>
+
+<main>
+
+    <section class="panel no-print">
+
+        <div class="topbar">
+            <h2>All Students' Results</h2>
+            <a href="adml.html" class="btn">Back to Dashboard</a>
+        </div>
+
+        <p>Select the academic period and class to view the complete class result.</p>
+
+        <div class="form-grid">
+
+            <div>
+                <label for="periodSelect">Academic Session and Term</label>
+                <select id="periodSelect">
+                    <option value="">Loading academic periods...</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="classSelect">Select Class</label>
+                <select id="classSelect">
+                    <option value="">Loading classes...</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="actions">
+            <button id="loadResultsButton" type="button">Load Results</button>
+            <button id="refreshButton" type="button" class="grey">Refresh</button>
+        </div>
+
+        <div id="message" class="message" role="status"></div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="topbar">
+            <h2 id="resultHeading">Class Result Sheet</h2>
+            <button type="button" class="gold no-print" id="printButton">
+                Print Class Results
+            </button>
+        </div>
+
+        <p id="resultInfo">
+            Select an academic period and class to display results.
+        </p>
+
+        <div class="summary">
+
+            <div class="summary-card">
+                <p>Total Students</p>
+                <strong id="totalStudents">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <p>Students with Results</p>
+                <strong id="studentsWithResults">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <p>Total Subjects</p>
+                <strong id="totalSubjects">0</strong>
+            </div>
+
+            <div class="summary-card">
+                <p>Class Average</p>
+                <strong id="classAverage">0</strong>
+            </div>
+
+        </div>
+
+        <div class="search-box no-print">
+            <label for="searchInput">Search Student</label>
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search name or admission number..."
+            >
+        </div>
+
+        <div class="table-wrap">
+
+            <table id="resultsTable">
+
+                <thead id="resultsHead">
+                    <tr>
+                        <th>S/N</th>
+                        <th>Student Name</th>
+                        <th>Admission No.</th>
+                        <th>Results</th>
+                        <th>Average</th>
+                        <th>Position</th>
+                    </tr>
+                </thead>
+
+                <tbody id="resultsBody">
+                    <tr>
+                        <td colspan="6">No results loaded.</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="actions no-print">
+            <button type="button" class="grey" id="backButton">
+                Back to Dashboard
+            </button>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    &copy; 2026 Delight Stardom Model School. All Rights Reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="all-results.js"></script>
+
+</body>
+</html>

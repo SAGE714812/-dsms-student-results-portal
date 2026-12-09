@@ -1,0 +1,505 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSMS | Administration Dashboard</title>
+
+<style>
+:root {
+  --navy:#10264b;
+  --navy2:#183967;
+  --gold:#d6ad45;
+  --bg:#f2f5fa;
+  --white:#fff;
+  --text:#17233d;
+  --muted:#667085;
+  --border:#e1e6ef;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+header{
+  background:var(--navy);
+  color:white;
+  padding:22px 5%;
+  border-bottom:5px solid var(--gold);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.school-name h1{font-size:21px;margin-bottom:6px}
+.school-name p{color:#f3d77e;font-size:13px}
+
+.header-label{
+  font-size:13px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+main{
+  width:94%;
+  max-width:1250px;
+  margin:35px auto;
+}
+
+.login-box{
+  background:white;
+  max-width:440px;
+  margin:65px auto;
+  padding:35px 30px;
+  border-radius:12px;
+  box-shadow:0 5px 25px rgba(0,0,0,.07);
+}
+
+.login-box h2{
+  color:var(--navy);
+  text-align:center;
+  margin-bottom:10px;
+}
+
+.intro{
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:25px;
+}
+
+label{
+  display:block;
+  font-weight:bold;
+  font-size:14px;
+  margin:17px 0 8px;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #ccd3df;
+  border-radius:7px;
+  font-size:15px;
+  outline:none;
+}
+
+input:focus{border-color:var(--navy2)}
+
+button{cursor:pointer;font-family:inherit}
+
+.primary-btn{
+  width:100%;
+  padding:14px;
+  margin-top:22px;
+  background:var(--navy);
+  color:white;
+  border:none;
+  border-radius:7px;
+  font-weight:bold;
+  font-size:15px;
+}
+
+.primary-btn:hover{background:var(--navy2)}
+.primary-btn:disabled{opacity:.6;cursor:not-allowed}
+
+.message{
+  margin-top:15px;
+  text-align:center;
+  font-size:14px;
+  color:#b42318;
+  line-height:1.5;
+}
+
+.dashboard{width:100%}
+
+.welcome{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-bottom:28px;
+}
+
+.welcome h2{
+  color:var(--navy);
+  font-size:25px;
+  margin-bottom:7px;
+}
+
+.welcome p{color:var(--muted);font-size:14px}
+
+.logout{
+  background:#a52828;
+  color:white;
+  border:none;
+  border-radius:7px;
+  padding:12px 22px;
+  font-weight:bold;
+}
+
+.logout:hover{background:#801d1d}
+
+.section-title{
+  color:var(--navy);
+  font-size:18px;
+  margin:28px 0 15px;
+  padding-bottom:10px;
+  border-bottom:2px solid var(--gold);
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+  gap:16px;
+  margin-bottom:30px;
+}
+
+.stat-card{
+  background:white;
+  padding:22px;
+  border-radius:10px;
+  border-left:4px solid var(--gold);
+  box-shadow:0 3px 12px rgba(0,0,0,.04);
+}
+
+.stat-card p{
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:12px;
+}
+
+.stat-card h3{
+  color:var(--navy);
+  font-size:25px;
+}
+
+.menu{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(215px,1fr));
+  gap:17px;
+}
+
+.menu a{
+  display:block;
+  text-decoration:none;
+  color:var(--text);
+  background:white;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:22px 19px;
+  min-height:125px;
+  transition:.2s;
+}
+
+.menu a:hover{
+  border-color:var(--gold);
+  transform:translateY(-3px);
+  box-shadow:0 5px 15px rgba(0,0,0,.07);
+}
+
+.menu .symbol{font-size:25px;margin-bottom:13px}
+
+.menu h3{
+  color:var(--navy);
+  font-size:15px;
+  margin-bottom:8px;
+}
+
+.menu p{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+}
+
+.module-placeholder{
+  margin-top:35px;
+  padding:25px;
+  background:white;
+  border-radius:10px;
+  border:1px solid var(--border);
+}
+
+.module-placeholder h3{
+  color:var(--navy);
+  margin-bottom:10px;
+}
+
+.module-placeholder p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+}
+
+footer{
+  text-align:center;
+  padding:25px 15px;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:35px;
+}
+
+.hidden{display:none!important}
+
+@media(max-width:600px){
+  header{justify-content:center;text-align:center}
+  .header-label{width:100%}
+  .welcome{align-items:flex-start}
+  .welcome h2{font-size:21px}
+  .menu{grid-template-columns:1fr 1fr;gap:10px}
+  .menu a{padding:15px 12px;min-height:135px}
+  .menu h3{font-size:13px}
+  .menu p{font-size:11px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="school-name">
+    <h1>DELIGHT STARDOM MODEL SCHOOL</h1>
+    <p>Chosen and Destined for Greatness</p>
+  </div>
+  <div class="header-label">ADMINISTRATION PORTAL</div>
+</header>
+
+<main>
+
+<!-- ADMIN LOGIN -->
+
+<section class="login-box" id="loginSection">
+
+  <h2>Administrator Login</h2>
+
+  <p class="intro">
+    Welcome to the DSMS Online Results Management System.
+    Sign in to continue.
+  </p>
+
+  <form id="adminLoginForm">
+
+    <label for="email">Admin Email</label>
+    <input
+      type="email"
+      id="email"
+      placeholder="Enter administrator email"
+      autocomplete="username"
+      required
+    >
+
+    <label for="password">Password</label>
+    <input
+      type="password"
+      id="password"
+      placeholder="Enter password"
+      autocomplete="current-password"
+      required
+    >
+
+    <button type="submit" class="primary-btn" id="loginButton">
+      Login to Dashboard
+    </button>
+
+  </form>
+
+  <p class="message" id="loginMessage" role="alert"></p>
+
+</section>
+
+<!-- ADMIN DASHBOARD -->
+
+<section class="dashboard hidden" id="dashboardSection">
+
+  <div class="welcome">
+    <div>
+      <h2>DSMS Admin Dashboard</h2>
+      <p id="welcomeMessage">Welcome, Administrator.</p>
+    </div>
+
+    <button type="button" class="logout" id="logoutButton">
+      Logout
+    </button>
+  </div>
+
+  <!-- SCHOOL OVERVIEW -->
+
+  <h3 class="section-title">School Overview</h3>
+
+  <div class="stats">
+
+    <div class="stat-card">
+      <p>Total Registered Students</p>
+      <h3 id="totalStudents">--</h3>
+    </div>
+
+    <div class="stat-card">
+      <p>Total Subjects</p>
+      <h3 id="totalSubjects">--</h3>
+    </div>
+
+    <div class="stat-card">
+      <p>Academic Periods</p>
+      <h3 id="totalPeriods">--</h3>
+    </div>
+
+    <div class="stat-card">
+      <p>Published Reports</p>
+      <h3 id="totalReports">--</h3>
+    </div>
+
+  </div>
+
+  <!-- STUDENT MANAGEMENT -->
+
+  <h3 class="section-title">Student Management</h3>
+
+  <div class="menu">
+
+    <a href="register-student.html" id="registerStudentLink">
+      <div class="symbol">👨‍🎓</div>
+      <h3>Register Students</h3>
+      <p>Register new students.</p>
+    </a>
+
+    <a href="all-students.html" id="allStudentsLink">
+      <div class="symbol">👥</div>
+      <h3>All Students</h3>
+      <p>View, edit and manage registered students.</p>
+    </a>
+
+    <a href="promote-students.html" id="promoteStudentsLink">
+      <div class="symbol">⬆️</div>
+      <h3>Promote Students</h3>
+      <p>Move eligible students to their next classes.</p>
+    </a>
+
+  </div>
+
+  <!-- ACADEMIC MANAGEMENT -->
+
+  <h3 class="section-title">Academic Management</h3>
+
+  <div class="menu">
+
+    <a href="academic-periods.html" id="academicSessionsLink">
+      <div class="symbol">📅</div>
+      <h3>Academic Sessions & Terms</h3>
+      <p>Create sessions, terms and select the current period.</p>
+    </a>
+
+    <a href="manage-classes.html" id="manageClassesLink">
+      <div class="symbol">🏫</div>
+      <h3>Manage Classes</h3>
+      <p>Create and manage school classes.</p>
+    </a>
+
+    <a href="manage-subjects.html" id="manageSubjectsLink">
+      <div class="symbol">📚</div>
+      <h3>Manage Subjects</h3>
+      <p>Create subjects and assign them to classes.</p>
+    </a>
+
+  </div>
+
+  <!-- RESULTS MANAGEMENT -->
+
+  <h3 class="section-title">Results Management</h3>
+
+  <div class="menu">
+
+    <a href="enter-scores.html" id="enterScoresLink">
+      <div class="symbol">✍️</div>
+      <h3>Enter Student Scores</h3>
+      <p>Enter CA and examination scores for students.</p>
+    </a>
+
+    <a href="generate-results.html" id="generateResultsLink">
+      <div class="symbol">🧮</div>
+      <h3>Generate Results</h3>
+      <p>Calculate totals, grades, averages and positions.</p>
+    </a>
+
+    <a href="all-results.html" id="allResultsLink">
+      <div class="symbol">📊</div>
+      <h3>All Students' Results</h3>
+      <p>View results by class, academic session and term.</p>
+    </a>
+
+    <a href="individual-result.html" id="individualResultLink">
+      <div class="symbol">👤</div>
+      <h3>Individual Student Results</h3>
+      <p>Search for a student and view their generated result separately.</p>
+    </a>
+
+    <a href="student-reports.html" id="studentReportsLink">
+      <div class="symbol">📄</div>
+      <h3>Student Reports</h3>
+      <p>Manage individual student report cards.</p>
+    </a>
+
+    <a href="print-reports.html" id="printReportsLink">
+      <div class="symbol">🖨️</div>
+      <h3>Print Report Cards</h3>
+      <p>Prepare and print student report cards.</p>
+    </a>
+
+  </div>
+
+  <!-- ADMINISTRATION -->
+
+  <h3 class="section-title">Administration & Settings</h3>
+
+  <div class="menu">
+
+    <a href="manage-admins.html" id="manageAdminsLink">
+      <div class="symbol">🛡️</div>
+      <h3>Manage Administrators</h3>
+      <p>Manage authorised school administrator accounts.</p>
+    </a>
+
+    <a href="my-account.html" id="myAccountLink">
+      <div class="symbol">⚙️</div>
+      <h3>My Account & Settings</h3>
+      <p>Manage your account details and password.</p>
+    </a>
+
+  </div>
+
+  <!-- SYSTEM INFORMATION -->
+
+  <div class="module-placeholder" id="moduleStatus">
+    <h3>DSMS Results Management System</h3>
+    <p>
+      Select a dashboard section above to begin managing
+      school records and student results.
+    </p>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  &copy; 2026 Delight Stardom Model School. All Rights Reserved.
+</footer>
+
+<!-- SUPABASE -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>
+```

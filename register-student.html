@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSMS | Register Student</title>
+
+<style>
+:root {
+  --navy: #10264b;
+  --navy2: #183967;
+  --gold: #d6ad45;
+  --bg: #f2f5fa;
+  --text: #17233d;
+  --muted: #667085;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header {
+  background: var(--navy);
+  color: white;
+  padding: 23px 5%;
+  text-align: center;
+  border-bottom: 5px solid var(--gold);
+}
+
+header h1 {
+  font-size: 23px;
+  margin-bottom: 7px;
+}
+
+header p {
+  color: #f3d77e;
+  font-size: 13px;
+}
+
+main {
+  width: 94%;
+  max-width: 650px;
+  margin: 35px auto;
+}
+
+.form-box {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.06);
+}
+
+h2 {
+  color: var(--navy);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.intro {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  margin: 17px 0 8px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd3df;
+  border-radius: 7px;
+  font-size: 15px;
+  background: white;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--navy2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 7px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.submit-btn {
+  width: 100%;
+  background: var(--navy);
+  color: white;
+  margin-top: 25px;
+}
+
+.submit-btn:hover {
+  background: var(--navy2);
+}
+
+.submit-btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.back-btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: var(--navy);
+  border: 1px solid var(--navy);
+  padding: 13px;
+  border-radius: 7px;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+.message {
+  padding: 12px;
+  margin-top: 18px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  display: none;
+}
+
+.success {
+  display: block;
+  background: #e7f6ec;
+  color: #176b35;
+}
+
+.error {
+  display: block;
+  background: #fdecec;
+  color: #a52828;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 25px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media(max-width:500px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .form-box {
+    padding: 22px 18px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>DELIGHT STARDOM MODEL SCHOOL</h1>
+  <p>Chosen and Destined for Greatness</p>
+</header>
+
+<main>
+
+<section class="form-box hidden" id="registrationSection">
+
+  <h2>Register New Student</h2>
+
+  <p class="intro">
+    Enter the student's information to create a student account.
+  </p>
+
+  <form id="studentForm">
+
+    <label for="studentId">Student ID / Admission Number</label>
+    <input
+      type="text"
+      id="studentId"
+      placeholder="Enter unique student ID"
+      required
+    >
+
+    <label for="fullName">Student Full Name</label>
+    <input
+      type="text"
+      id="fullName"
+      placeholder="Enter student's full name"
+      required
+    >
+
+    <div class="grid">
+
+      <div>
+        <label for="className">Class</label>
+        <input
+          type="text"
+          id="className"
+          placeholder="e.g. JSS 1"
+          required
+        >
+      </div>
+
+      <div>
+        <label for="sex">Sex</label>
+        <select id="sex" required>
+          <option value="">Select sex</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="grid">
+
+      <div>
+        <label for="pin">Student PIN</label>
+        <input
+          type="password"
+          id="pin"
+          inputmode="numeric"
+          minlength="6"
+          maxlength="12"
+          placeholder="Minimum 6 digits"
+          required
+        >
+      </div>
+
+      <div>
+        <label for="confirmPin">Confirm PIN</label>
+        <input
+          type="password"
+          id="confirmPin"
+          inputmode="numeric"
+          minlength="6"
+          maxlength="12"
+          placeholder="Re-enter PIN"
+          required
+        >
+      </div>
+
+    </div>
+
+    <label for="status">Student Status</label>
+    <select id="status" required>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+
+    <button type="submit" class="submit-btn" id="saveButton">
+      Register Student
+    </button>
+
+  </form>
+
+  <div id="formMessage" class="message" role="status"></div>
+
+  <a href="adml.html" class="back-btn">
+    Back to Admin Dashboard
+  </a>
+
+</section>
+
+<section class="form-box" id="accessMessage">
+  <h2>Checking Administrator Access</h2>
+  <p class="intro">Please wait...</p>
+</section>
+
+</main>
+
+<footer>
+  &copy; 2026 Delight Stardom Model School. All Rights Reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="register-student.js"></script>
+
+</body>
+</html>

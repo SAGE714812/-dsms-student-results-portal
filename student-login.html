@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DSMS - Student Result Portal</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #081426, #12366a, #087a72);
+    padding: 20px;
+}
+
+.login-container {
+    width: 100%;
+    min-height: calc(100vh - 40px);
+    min-height: calc(100dvh - 40px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 520px;
+    padding: 45px 40px;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.3);
+    text-align: center;
+    border-top: 6px solid #d6a928;
+}
+
+.logo {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.school-name {
+    color: #173b70;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.motto {
+    color: #b8860b;
+    font-weight: bold;
+    font-size: 14px;
+    margin-top: 8px;
+    margin-bottom: 35px;
+}
+
+.portal-title {
+    color: #173b70;
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.portal-description {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    text-align: left;
+    margin-bottom: 22px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 9px;
+    color: #26344b;
+    font-size: 15px;
+}
+
+input {
+    width: 100%;
+    padding: 17px;
+    border: 1px solid #ccd3df;
+    border-radius: 9px;
+    font-size: 16px;
+    outline: none;
+    background: #f8fafc;
+}
+
+input:focus {
+    border-color: #1675b9;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(22,117,185,0.12);
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 9px;
+    background: #173b70;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #087a45;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.message {
+    margin-top: 18px;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.error {
+    color: #dc2626;
+}
+
+.success {
+    color: #15803d;
+}
+
+.footer {
+    margin-top: 35px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* TABLET */
+@media (max-width: 768px) {
+    body {
+        padding: 15px;
+    }
+
+    .login-container {
+        min-height: calc(100dvh - 30px);
+    }
+
+    .login-card {
+        padding: 35px 25px;
+    }
+
+    .school-name {
+        font-size: 21px;
+    }
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+    body {
+        padding: 0;
+        background: #ffffff;
+    }
+
+    .login-container {
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    .login-card {
+        min-height: 100vh;
+        min-height: 100dvh;
+        max-width: none;
+        border-radius: 0;
+        border-top: 6px solid #d6a928;
+        padding: 35px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        box-shadow: none;
+    }
+
+    .logo {
+        width: 85px;
+        height: 85px;
+    }
+
+    .school-name {
+        font-size: 19px;
+    }
+
+    .portal-title {
+        font-size: 21px;
+    }
+
+    input {
+        padding: 16px;
+    }
+
+    button {
+        padding: 17px;
+    }
+
+    .footer {
+        margin-top: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <img
+            src="assets/dsms-logo.jpeg"
+            class="logo"
+            alt="DSMS Logo"
+        >
+
+        <h1 class="school-name">
+            DELIGHT STARDOM MODEL SCHOOL
+        </h1>
+
+        <p class="motto">
+            Chosen and Destined for Greatness
+        </p>
+
+        <h2 class="portal-title">
+            STUDENT RESULT PORTAL
+        </h2>
+
+        <p class="portal-description">
+            Login to access your academic results.
+        </p>
+
+        <form id="studentLoginForm">
+
+            <div class="form-group">
+
+                <label for="studentId">
+                    Student ID
+                </label>
+
+                <input
+                    type="text"
+                    id="studentId"
+                    placeholder="Enter your Student ID"
+                    autocomplete="username"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="studentPin">
+                    Student PIN
+                </label>
+
+                <input
+                    type="password"
+                    id="studentPin"
+                    placeholder="Enter your PIN"
+                    autocomplete="current-password"
+                    required
+                >
+
+            </div>
+
+            <button type="submit" id="loginButton">
+                STUDENT LOGIN
+            </button>
+
+            <div id="message" class="message"></div>
+
+        </form>
+
+        <div class="footer">
+            Prepare. Excel. Succeed.
+            <br><br>
+            © Delight Stardom Model School
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SUPABASE LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- DATABASE CONNECTION -->
+<script src="supabase.js"></script>
+
+<!-- STUDENT LOGIN FUNCTIONALITY -->
+<script src="student-login.js"></script>
+
+</body>
+</html>
