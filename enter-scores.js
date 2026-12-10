@@ -1,34 +1,24 @@
 
-// ==============================================
-// DSMS RESULTS PORTAL
-// ENTER STUDENT SCORES
-// COMPLETE MASTER SCRIPT
-// UPDATED SCORE VALIDATION
-// ==============================================
-
 document.addEventListener("DOMContentLoaded", async function () {
 
     const db = window.dsmsSupabase;
-    const $ = id => document.getElementById(id);
 
-    const periodSelect = $("periodSelect");
-    const classSelect = $("classSelect");
-    const studentSelect = $("studentSelect");
+    const periodSelect = document.getElementById("periodSelect");
+    const classSelect = document.getElementById("classSelect");
+    const studentSelect = document.getElementById("studentSelect");
 
-    const scoreTable = $("scoreTable");
-    const message = $("message");
-    const saveButton = $("saveButton");
+    const message = document.getElementById("message");
+    const studentInfo = document.getElementById("studentInfo");
+    const scoreTable = document.getElementById("scoreTable");
 
-    let students = [];
-    let subjects = [];
-    let scores = [];
+    const subjectCount = document.getElementById("subjectCount");
+    const scoredCount = document.getElementById("scoredCount");
+    const overallTotal = document.getElementById("overallTotal");
 
-    let selectedStudent = null;
-    let selectedPeriod = null;
+    const saveButton = document.getElementById("saveButton");
+    const refreshButton = document.getElementById("refreshButton");
 
-    // ==========================================
-    // MESSAGE
-    // ==========================================
+    let currentSubjects = [];
 
     function showMessage(text, type = "info") {
         message.textContent = text;
@@ -40,173 +30,132 @@ document.addEventListener("DOMContentLoaded", async function () {
         message.className = "message";
     }
 
-    // ==========================================
-    // HTML PROTECTION
-    // ==========================================
+    function normalise(value) {
+        return String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
 
     function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, c => ({
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
             '"': "&quot;",
-            "'": "&#39;"
-        })[c]);
+            "'": "&#039;"
+        })[char]);
     }
 
-    // ==========================================
-    // CHECK DATABASE
-    // ==========================================
+    function fillSelect(select, rows, placeholder, valueField, labelFunction) {
+        select.innerHTML = "";
 
-    if (!db) {
-        showMessage(
-            "Supabase connection not found. Check supabase.js.",
-            "error"
-        );
-        return;
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = placeholder;
+        select.appendChild(first);
+
+        rows.forEach(row => {
+            const option = document.createElement("option");
+            option.value = row[valueField];
+            option.textContent = labelFunction(row);
+            select.appendChild(option);
+        });
     }
 
-    // ==========================================
-    // VERIFY ADMIN
-    // ==========================================
+    async function verifyAdmin() {
+        const { data, error } = await db.auth.getUser();
 
-    try {
-
-        const { data: sessionData, error: sessionError } =
-            await db.auth.getSession();
-
-        if (sessionError) throw sessionError;
-
-        const user = sessionData.session?.user;
-
-        if (!user) {
-            location.href = "adml.html";
-            return;
+        if (error || !data.user) {
+            showMessage("Please log in as administrator.", "error");
+            return false;
         }
 
-        const { data: admin, error } = await db
+        const { data: admin, error: adminError } = await db
             .from("admin_users")
             .select("user_id")
-            .eq("user_id", user.id)
+            .eq("user_id", data.user.id)
             .maybeSingle();
 
-        if (error) throw error;
+        if (adminError || !admin) {
+            showMessage("Administrator access could not be verified.", "error");
+            return false;
+        }
 
-        if (!admin) {
-            await db.auth.signOut();
-            location.href = "adml.html";
+        return true;
+    }
+
+    async function loadPeriods() {
+        const { data, error } = await db
+            .from("academic_periods")
+            .select("id, academic_session, term, is_current")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            showMessage("Academic period error: " + error.message, "error");
             return;
         }
 
-    } catch (error) {
-        showMessage("Access error: " + error.message, "error");
-        return;
+        fillSelect(
+            periodSelect,
+            data || [],
+            "Select Academic Period",
+            "id",
+            row => `${row.academic_session} - ${row.term}${row.is_current ? " (Current)" : ""}`
+        );
+
+        const current = (data || []).find(row => row.is_current);
+
+        if (current) periodSelect.value = current.id;
     }
-
-    // ==========================================
-    // LOAD ACADEMIC PERIODS
-    // ==========================================
-
-    async function loadPeriods() {
-
-        periodSelect.innerHTML =
-            '<option value="">Loading periods...</option>';
-
-        const { data, error } = await db
-            .from("academic_periods")
-            .select("id,academic_session,term,is_current")
-            .order("created_at", { ascending: false });
-
-        if (error) throw error;
-
-        periodSelect.innerHTML =
-            '<option value="">Select Academic Period</option>';
-
-        (data || []).forEach(period => {
-
-            const option = document.createElement("option");
-
-            option.value = period.id;
-
-            option.textContent =
-                period.academic_session + " - " + period.term;
-
-            if (period.is_current) {
-                option.textContent += " (Current)";
-            }
-
-            periodSelect.appendChild(option);
-
-        });
-
-        const current = (data || []).find(p => p.is_current);
-
-        if (current) {
-            periodSelect.value = current.id;
-            selectedPeriod = current.id;
-        }
-
-        if (!data || !data.length) {
-            periodSelect.innerHTML =
-                '<option value="">No academic periods registered</option>';
-        }
-    }
-
-    // ==========================================
-    // LOAD CLASSES
-    // ==========================================
 
     async function loadClasses() {
-
-        classSelect.innerHTML =
-            '<option value="">Loading classes...</option>';
-
         const { data, error } = await db
             .from("classes")
-            .select("id,class_name,is_active")
+            .select("id, class_name, is_active")
             .eq("is_active", true)
             .order("class_name");
 
-        if (error) throw error;
-
-        classSelect.innerHTML =
-            '<option value="">Select Class</option>';
-
-        (data || []).forEach(cls => {
-
-            const option = document.createElement("option");
-
-            option.value = cls.class_name;
-            option.textContent = cls.class_name;
-
-            classSelect.appendChild(option);
-
-        });
-
-        if (!data || !data.length) {
-            classSelect.innerHTML =
-                '<option value="">No active classes available</option>';
+        if (error) {
+            showMessage("Class loading error: " + error.message, "error");
+            return;
         }
+
+        fillSelect(
+            classSelect,
+            data || [],
+            "Select Class",
+            "id",
+            row => row.class_name
+        );
     }
 
-    // ==========================================
-    // LOAD STUDENTS
-    // ==========================================
+    function resetScoreDisplay() {
+        currentSubjects = [];
 
+        scoreTable.innerHTML =
+            '<tr><td colspan="5">No student selected.</td></tr>';
+
+        studentInfo.textContent =
+            "Select a student to display their subjects and scores.";
+
+        subjectCount.textContent = "0";
+        scoredCount.textContent = "0";
+        overallTotal.textContent = "0";
+
+        saveButton.disabled = true;
+    }
+
+    // LOAD STUDENTS IN SELECTED CLASS
     async function loadStudents() {
+        const selectedClassId = classSelect.value;
 
-        const className = classSelect.value;
+        studentSelect.innerHTML =
+            '<option value="">Select Student</option>';
 
         studentSelect.disabled = true;
 
-        studentSelect.innerHTML =
-            '<option value="">Loading students...</option>';
-
+        resetScoreDisplay();
         clearMessage();
 
-        resetScoreDisplay();
-
-        if (!className) {
+        if (!selectedClassId) {
             studentSelect.innerHTML =
                 '<option value="">Select class first</option>';
             return;
@@ -214,347 +163,239 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const { data, error } = await db
             .from("students")
-            .select("id,student_id,full_name,class_name,status,deleted_at")
-            .eq("class_name", className)
+            .select("id, student_id, full_name, class_name, status, deleted_at")
             .is("deleted_at", null)
             .order("full_name");
 
-        if (error) throw error;
+        if (error) {
+            showMessage("Student loading error: " + error.message, "error");
+            return;
+        }
 
-        students = data || [];
+        const { data: selectedClass, error: classError } = await db
+            .from("classes")
+            .select("class_name")
+            .eq("id", selectedClassId)
+            .single();
 
-        studentSelect.innerHTML =
-            '<option value="">Select Student</option>';
+        if (classError) {
+            showMessage("Could not identify selected class: " + classError.message, "error");
+            return;
+        }
 
-        students.forEach(student => {
+        const activeStudents = (data || []).filter(student =>
+            normalise(student.class_name) === normalise(selectedClass.class_name) &&
+            normalise(student.status) === "active" &&
+            student.deleted_at === null
+        );
 
+        activeStudents.forEach(student => {
             const option = document.createElement("option");
-
             option.value = student.id;
-
             option.textContent =
-                student.full_name + " (" + student.student_id + ")";
-
+                `${student.full_name} (${student.student_id})`;
             studentSelect.appendChild(option);
-
         });
 
-        studentSelect.disabled = false;
+        studentSelect.disabled = activeStudents.length === 0;
 
-        if (!students.length) {
-
-            studentSelect.innerHTML =
-                '<option value="">No students found in this class</option>';
-
-            studentSelect.disabled = true;
+        if (!activeStudents.length) {
+            showMessage("No active students found in " + selectedClass.class_name, "error");
+        } else {
+            showMessage(
+                activeStudents.length + " student(s) loaded successfully. Select a student.",
+                "success"
+            );
         }
     }
 
-    // ==========================================
-    // RESET SCORE DISPLAY
-    // ==========================================
+    // CORRECTED: LOAD SUBJECTS DIRECTLY FROM SUBJECTS TABLE
+    async function loadClassSubjects(classId) {
 
-    function resetScoreDisplay() {
+        const { data: subjects, error } = await db
+            .from("subjects")
+            .select("id, subject_name, class_id, is_active, status")
+            .eq("class_id", classId)
+            .order("subject_name");
 
-        selectedStudent = null;
-        subjects = [];
-        scores = [];
+        if (error) {
+            showMessage("Subject loading error: " + error.message, "error");
+            console.error("Subject query error:", error);
+            return [];
+        }
 
-        $("studentInfo").textContent =
-            "Select a student to display their subjects and scores.";
+        const activeSubjects = (subjects || []).filter(subject =>
+            subject.is_active !== false &&
+            normalise(subject.status) !== "inactive"
+        );
 
-        scoreTable.innerHTML =
-            '<tr><td colspan="5">No student selected.</td></tr>';
+        console.log("Subjects assigned to selected class:", activeSubjects);
 
-        $("subjectCount").textContent = "0";
-        $("scoredCount").textContent = "0";
-        $("overallTotal").textContent = "0";
+        if (!activeSubjects.length) {
+            showMessage(
+                "No active subjects were found for this class. Check the class assignment and subject status.",
+                "error"
+            );
+        }
 
-        saveButton.disabled = true;
+        return activeSubjects;
     }
 
-    // ==========================================
-    // GET CLASS UUID
-    // ==========================================
-
-    async function getClassIds(className) {
-
+    async function loadExistingScores(studentId, periodId) {
         const { data, error } = await db
-            .from("classes")
-            .select("id")
-            .eq("class_name", className)
-            .eq("is_active", true);
+            .from("student_scores")
+            .select("id, subject_id, ca_score, exam_score")
+            .eq("student_id", studentId)
+            .eq("academic_period_id", periodId);
 
-        if (error) throw error;
+        if (error) {
+            showMessage("Existing scores error: " + error.message, "error");
+            return [];
+        }
 
-        return (data || []).map(c => c.id);
+        return data || [];
     }
 
-    // ==========================================
-    // LOAD SUBJECTS AND SCORES
-    // ==========================================
+    function updateSummary() {
+        const rows = scoreTable.querySelectorAll("tr[data-subject-id]");
 
-    async function loadStudentScores() {
+        let completed = 0;
+        let total = 0;
+
+        rows.forEach(row => {
+            const ca = row.querySelector(".ca-input").value;
+            const exam = row.querySelector(".exam-input").value;
+
+            if (ca !== "" && exam !== "") {
+                completed++;
+                total += Number(ca) + Number(exam);
+            }
+        });
+
+        subjectCount.textContent = rows.length;
+        scoredCount.textContent = completed;
+        overallTotal.textContent = total.toFixed(2);
+
+        saveButton.disabled = rows.length === 0;
+    }
+
+    async function displayScoreTable() {
+        clearMessage();
 
         const studentId = studentSelect.value;
         const periodId = periodSelect.value;
-        const className = classSelect.value;
+        const classId = classSelect.value;
 
-        if (!studentId || !periodId || !className) {
+        if (!studentId || !periodId || !classId) {
             resetScoreDisplay();
             return;
         }
 
-        selectedStudent = students.find(s => s.id === studentId);
-        selectedPeriod = periodId;
-
-        if (!selectedStudent) return;
-
-        scoreTable.innerHTML =
-            '<tr><td colspan="5">Loading student subjects...</td></tr>';
+        const studentName =
+            studentSelect.options[studentSelect.selectedIndex].textContent;
 
         saveButton.disabled = true;
 
-        try {
+        const subjects = await loadClassSubjects(classId);
 
-            const classIds = await getClassIds(className);
+        currentSubjects = subjects;
 
-            if (!classIds.length) {
-                throw new Error("Class record not found.");
-            }
-
-            // LOAD ACTIVE SUBJECTS
-
-            const { data: subjectData, error: subjectError } =
-                await db
-                    .from("subjects")
-                    .select("id,subject_name,class_id,is_active")
-                    .eq("is_active", true)
-                    .in("class_id", classIds)
-                    .order("subject_name");
-
-            if (subjectError) throw subjectError;
-
-            subjects = subjectData || [];
-
-            if (!subjects.length) {
-
-                scoreTable.innerHTML =
-                    '<tr><td colspan="5">No active subjects registered for this class.</td></tr>';
-
-                $("studentInfo").textContent =
-                    selectedStudent.full_name;
-
-                $("subjectCount").textContent = "0";
-
-                return;
-            }
-
-            // LOAD EXISTING SCORES
-
-            const { data: scoreData, error: scoreError } =
-                await db
-                    .from("student_scores")
-                    .select("*")
-                    .eq("student_id", studentId)
-                    .eq("academic_period_id", periodId);
-
-            if (scoreError) throw scoreError;
-
-            scores = scoreData || [];
-
-            displayScores();
-
-            saveButton.disabled = false;
-
-        } catch (error) {
-
-            scoreTable.innerHTML =
-                '<tr><td colspan="5">Unable to load subjects and scores.</td></tr>';
-
-            showMessage("Loading failed: " + error.message, "error");
-        }
-    }
-
-    // ==========================================
-    // DISPLAY SCORES
-    // ==========================================
-
-    function displayScores() {
-
-        $("studentInfo").textContent =
-            "Student: " + selectedStudent.full_name +
-            " | Admission No: " + selectedStudent.student_id +
-            " | Class: " + selectedStudent.class_name;
-
-        scoreTable.innerHTML = subjects.map((subject, index) => {
-
-            const existing = scores.find(
-                s => s.subject_id === subject.id
-            );
-
-            const ca = existing ? existing.ca_score : "";
-            const exam = existing ? existing.exam_score : "";
-
-            const total =
-                (ca === "" ? 0 : Number(ca)) +
-                (exam === "" ? 0 : Number(exam));
-
-            return `
-                <tr data-subject="${escapeHTML(subject.id)}">
-
-                    <td>${index + 1}</td>
-
-                    <td>${escapeHTML(subject.subject_name)}</td>
-
-                    <td>
-                        <input
-                            type="number"
-                            class="score-input ca-score"
-                            min="0"
-                            step="0.01"
-                            value="${ca}"
-                            placeholder="Enter CA"
-                        >
-                    </td>
-
-                    <td>
-                        <input
-                            type="number"
-                            class="score-input exam-score"
-                            min="0"
-                            step="0.01"
-                            value="${exam}"
-                            placeholder="Enter Exam"
-                        >
-                    </td>
-
-                    <td class="total">${formatScore(total)}</td>
-
-                </tr>
-            `;
-
-        }).join("");
-
-        updateSummary();
-    }
-
-    // ==========================================
-    // FORMAT SCORE
-    // ==========================================
-
-    function formatScore(value) {
-        return Number(value).toFixed(2).replace(/\.00$/, "");
-    }
-
-    // ==========================================
-    // UPDATE TOTALS
-    // ==========================================
-
-    function updateSummary() {
-
-        let scored = 0;
-        let overall = 0;
-
-        document.querySelectorAll("#scoreTable tr[data-subject]")
-            .forEach(row => {
-
-                const caInput = row.querySelector(".ca-score");
-                const examInput = row.querySelector(".exam-score");
-
-                const ca = caInput.value === "" ? 0 : Number(caInput.value);
-                const exam = examInput.value === "" ? 0 : Number(examInput.value);
-
-                const total = ca + exam;
-
-                row.querySelector(".total").textContent =
-                    formatScore(total);
-
-                if (caInput.value !== "" || examInput.value !== "") {
-                    scored++;
-                }
-
-                overall += total;
-            });
-
-        $("subjectCount").textContent = subjects.length;
-        $("scoredCount").textContent = scored;
-        $("overallTotal").textContent = formatScore(overall);
-    }
-
-    // ==========================================
-    // SCORE INPUT VALIDATION
-    // ONLY COMBINED TOTAL MUST NOT EXCEED 100
-    // ==========================================
-
-    scoreTable.addEventListener("input", function(event) {
-
-        if (
-            event.target.classList.contains("ca-score") ||
-            event.target.classList.contains("exam-score")
-        ) {
-
-            const row = event.target.closest("tr");
-
-            const caInput = row.querySelector(".ca-score");
-            const examInput = row.querySelector(".exam-score");
-
-            caInput.setCustomValidity("");
-            examInput.setCustomValidity("");
-
-            const ca = caInput.value === "" ? 0 : Number(caInput.value);
-            const exam = examInput.value === "" ? 0 : Number(examInput.value);
-
-            if (caInput.value !== "" && (!Number.isFinite(ca) || ca < 0)) {
-                caInput.setCustomValidity("CA score cannot be negative.");
-            }
-
-            if (examInput.value !== "" && (!Number.isFinite(exam) || exam < 0)) {
-                examInput.setCustomValidity("Examination score cannot be negative.");
-            }
-
-            if (ca + exam > 100) {
-                event.target.setCustomValidity(
-                    "CA and Examination combined must not exceed 100."
-                );
-            }
-
-            updateSummary();
-        }
-    });
-
-    // ==========================================
-    // SAVE ALL SCORES
-    // ==========================================
-
-    saveButton.addEventListener("click", async function() {
-
-        if (!selectedStudent || !selectedPeriod || !subjects.length) {
-            showMessage("Select a period, class and student.", "error");
+        if (!subjects.length) {
+            resetScoreDisplay();
             return;
         }
 
-        const rows = [
-            ...document.querySelectorAll("#scoreTable tr[data-subject]")
-        ];
+        const existingScores =
+            await loadExistingScores(studentId, periodId);
+
+        const scoreMap = new Map();
+
+        existingScores.forEach(score => {
+            scoreMap.set(score.subject_id, score);
+        });
+
+        studentInfo.textContent =
+            "Student: " + studentName + " | Class: " +
+            classSelect.options[classSelect.selectedIndex].textContent;
+
+        scoreTable.innerHTML = "";
+
+        subjects.forEach((subject, index) => {
+            const existing = scoreMap.get(subject.id);
+
+            const ca = existing?.ca_score ?? "";
+            const exam = existing?.exam_score ?? "";
+
+            const row = document.createElement("tr");
+            row.dataset.subjectId = subject.id;
+
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${escapeHTML(subject.subject_name)}</td>
+                <td>
+                    <input type="number" class="ca-input score-input"
+                        min="0" max="100" step="0.01" value="${ca}">
+                </td>
+                <td>
+                    <input type="number" class="exam-input score-input"
+                        min="0" max="100" step="0.01" value="${exam}">
+                </td>
+                <td class="total-cell total">
+                    ${(Number(ca || 0) + Number(exam || 0)).toFixed(2)}
+                </td>
+            `;
+
+            scoreTable.appendChild(row);
+        });
+
+        scoreTable.querySelectorAll("input").forEach(input => {
+            input.addEventListener("input", function () {
+                const row = input.closest("tr");
+
+                const ca = Number(row.querySelector(".ca-input").value || 0);
+                const exam = Number(row.querySelector(".exam-input").value || 0);
+
+                row.querySelector(".total-cell").textContent =
+                    (ca + exam).toFixed(2);
+
+                updateSummary();
+            });
+        });
+
+        updateSummary();
+
+        showMessage(subjects.length + " subjects loaded successfully.", "success");
+    }
+
+    // SAVE SCORES
+    async function saveScores() {
+        clearMessage();
+
+        const studentId = studentSelect.value;
+        const periodId = periodSelect.value;
+
+        if (!studentId || !periodId) {
+            showMessage("Select a student and academic period.", "error");
+            return;
+        }
+
+        const rows = scoreTable.querySelectorAll("tr[data-subject-id]");
+
+        if (!rows.length) {
+            showMessage("No subject scores available to save.", "error");
+            return;
+        }
 
         const records = [];
 
         for (const row of rows) {
-
-            const caInput = row.querySelector(".ca-score");
-            const examInput = row.querySelector(".exam-score");
-
-            const caText = caInput.value.trim();
-            const examText = examInput.value.trim();
+            const caText = row.querySelector(".ca-input").value.trim();
+            const examText = row.querySelector(".exam-input").value.trim();
 
             if (caText === "" && examText === "") continue;
 
             if (caText === "" || examText === "") {
-                showMessage(
-                    "Enter both CA and Examination scores for each subject you want to save.",
-                    "error"
-                );
+                showMessage("Enter both CA and Examination scores for each subject you are saving.", "error");
                 return;
             }
 
@@ -564,186 +405,106 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (
                 !Number.isFinite(ca) ||
                 !Number.isFinite(exam) ||
-                ca < 0 ||
-                exam < 0
+                ca < 0 || exam < 0 ||
+                ca + exam > 100
             ) {
-                showMessage(
-                    "Scores must be valid numbers and cannot be negative.",
-                    "error"
-                );
-                return;
-            }
-
-            const total = ca + exam;
-
-            if (total > 100) {
-                showMessage(
-                    "Invalid score: CA and Examination combined must not exceed 100. Subject: " +
-                    row.cells[1].textContent,
-                    "error"
-                );
+                showMessage("Invalid score. CA plus Examination must not exceed 100.", "error");
                 return;
             }
 
             records.push({
-
-                student_id: selectedStudent.id,
-
-                subject_id: row.dataset.subject,
-
-                academic_period_id: selectedPeriod,
-
+                student_id: studentId,
+                subject_id: row.dataset.subjectId,
+                academic_period_id: periodId,
                 ca_score: ca,
-
-                exam_score: exam,
-
-                updated_at: new Date().toISOString()
-
+                exam_score: exam
             });
         }
 
         if (!records.length) {
-            showMessage("Enter at least one subject score.", "error");
+            showMessage("Enter at least one score before saving.", "error");
             return;
         }
 
         saveButton.disabled = true;
-        saveButton.textContent = "Saving Scores...";
+        saveButton.textContent = "Saving...";
 
         try {
+            for (const record of records) {
+                const { data: existing, error: findError } = await db
+                    .from("student_scores")
+                    .select("id")
+                    .eq("student_id", record.student_id)
+                    .eq("subject_id", record.subject_id)
+                    .eq("academic_period_id", record.academic_period_id)
+                    .maybeSingle();
 
-            const { error } = await db
-                .from("student_scores")
-                .upsert(records, {
-                    onConflict:
-                        "student_id,subject_id,academic_period_id"
-                });
+                if (findError) throw findError;
 
-            if (error) throw error;
+                let response;
 
-            showMessage(
-                "Student scores saved successfully.",
-                "success"
-            );
+                if (existing) {
+                    response = await db
+                        .from("student_scores")
+                        .update({
+                            ca_score: record.ca_score,
+                            exam_score: record.exam_score,
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq("id", existing.id);
+                } else {
+                    response = await db
+                        .from("student_scores")
+                        .insert(record);
+                }
 
-            await loadStudentScores();
+                if (response.error) throw response.error;
+            }
+
+            showMessage(records.length + " subject score(s) saved successfully.", "success");
+
+            await displayScoreTable();
 
         } catch (error) {
-
-            showMessage(
-                "Saving failed: " + error.message,
-                "error"
-            );
-
+            console.error("Save scores error:", error);
+            showMessage("Could not save scores: " + error.message, "error");
         } finally {
-
-            saveButton.disabled = false;
             saveButton.textContent = "Save All Student Scores";
+            saveButton.disabled = false;
         }
-    });
-
-    // ==========================================
-    // CLASS CHANGE
-    // ==========================================
-
-    classSelect.addEventListener("change", async function() {
-
-        try {
-            await loadStudents();
-        } catch (error) {
-            showMessage(
-                "Unable to load students: " + error.message,
-                "error"
-            );
-        }
-    });
-
-    // ==========================================
-    // STUDENT CHANGE
-    // ==========================================
-
-    studentSelect.addEventListener("change", async function() {
-
-        clearMessage();
-
-        try {
-            await loadStudentScores();
-        } catch (error) {
-            showMessage(
-                "Unable to load scores: " + error.message,
-                "error"
-            );
-        }
-    });
-
-    // ==========================================
-    // PERIOD CHANGE
-    // ==========================================
-
-    periodSelect.addEventListener("change", async function() {
-
-        selectedPeriod = periodSelect.value;
-
-        clearMessage();
-
-        if (studentSelect.value) {
-            await loadStudentScores();
-        }
-    });
-
-    // ==========================================
-    // REFRESH
-    // ==========================================
-
-    $("refreshButton").addEventListener("click", async function() {
-
-        if (!studentSelect.value) {
-            showMessage("Select a student first.", "error");
-            return;
-        }
-
-        try {
-
-            await loadStudentScores();
-
-            showMessage(
-                "Scores refreshed successfully.",
-                "success"
-            );
-
-        } catch (error) {
-
-            showMessage(
-                "Refresh failed: " + error.message,
-                "error"
-            );
-        }
-    });
-
-    // ==========================================
-    // INITIALIZE
-    // ==========================================
-
-    try {
-
-        showMessage(
-            "Connecting to results database...",
-            "info"
-        );
-
-        await loadPeriods();
-        await loadClasses();
-
-        resetScoreDisplay();
-
-        clearMessage();
-
-    } catch (error) {
-
-        showMessage(
-            "Initialization failed: " + error.message,
-            "error"
-        );
     }
+
+    // EVENTS
+    classSelect.addEventListener("change", loadStudents);
+    studentSelect.addEventListener("change", displayScoreTable);
+
+    periodSelect.addEventListener("change", function () {
+        if (studentSelect.value) displayScoreTable();
+    });
+
+    saveButton.addEventListener("click", saveScores);
+
+    refreshButton.addEventListener("click", async function () {
+        if (classSelect.value) {
+            await loadStudents();
+        } else {
+            await loadPeriods();
+            await loadClasses();
+        }
+    });
+
+    // INITIALISE
+    if (!db) {
+        showMessage("Supabase connection not found. Check supabase.js.", "error");
+        return;
+    }
+
+    if (!await verifyAdmin()) return;
+
+    await loadPeriods();
+    await loadClasses();
+
+    studentSelect.disabled = true;
+    saveButton.disabled = true;
 
 });

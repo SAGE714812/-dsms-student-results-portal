@@ -12,7 +12,7 @@ body{font-family:Arial,sans-serif;background:#f2f5fa;color:#17233d}
 header{background:#10264b;color:white;text-align:center;padding:23px;border-bottom:5px solid #d6ad45}
 header h1{font-size:22px;margin-bottom:7px}
 header p{color:#f3d77e;font-size:13px}
-main{width:94%;max-width:1000px;margin:30px auto}
+main{width:94%;max-width:1100px;margin:30px auto}
 .panel{background:white;padding:25px;border-radius:10px;margin-bottom:20px;box-shadow:0 4px 15px #0000000b}
 h2{color:#10264b;margin-bottom:18px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -26,7 +26,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .grey{background:#667085}
 .submit{margin-top:20px;width:100%}
 .table-wrap{overflow-x:auto;margin-top:20px}
-table{width:100%;border-collapse:collapse;min-width:500px}
+table{width:100%;border-collapse:collapse;min-width:750px}
 th,td{text-align:left;padding:13px;border-bottom:1px solid #e1e6ef;font-size:13px}
 th{background:#10264b;color:white}
 .badge{padding:5px 9px;border-radius:15px;background:#e7f6ec;color:#176b35;font-size:11px;font-weight:bold}
@@ -60,7 +60,6 @@ footer{text-align:center;padding:25px;color:#667085;font-size:12px}
 <p>Create and manage the classes available in DSMS.</p>
 
 <form id="classForm">
-
 <input type="hidden" id="classUuid">
 
 <label for="className">Class Name</label>
@@ -68,7 +67,6 @@ footer{text-align:center;padding:25px;color:#667085;font-size:12px}
 
 <button type="submit" class="submit" id="saveButton">Add Class</button>
 <button type="button" class="grey hidden" id="cancelButton">Cancel Edit</button>
-
 </form>
 
 <div id="message" class="message" role="status"></div>
@@ -83,6 +81,8 @@ footer{text-align:center;padding:25px;color:#667085;font-size:12px}
 <tr>
 <th>S/N</th>
 <th>Class Name</th>
+<th>Students</th>
+<th>Subjects</th>
 <th>Status</th>
 <th>Created</th>
 <th>Actions</th>
@@ -90,7 +90,7 @@ footer{text-align:center;padding:25px;color:#667085;font-size:12px}
 </thead>
 
 <tbody id="classTable">
-<tr><td colspan="5">Loading classes...</td></tr>
+<tr><td colspan="7">Loading classes...</td></tr>
 </tbody>
 </table>
 </div>

@@ -2,7 +2,7 @@
 // ==============================================
 // DSMS RESULTS PORTAL
 // ALL STUDENTS MANAGEMENT
-// WITH PIN EDITING, DELETE AND ARCHIVE SUPPORT
+// BCRYPT PIN UPDATE - SAFE DELETE AND RESTORE
 // ==============================================
 
 document.addEventListener("DOMContentLoaded", async function () {
@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const table = $("studentsTable");
     const message = $("message");
+    const editForm = $("editForm");
 
     let students = [];
 
@@ -23,8 +24,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, c => ({
-            "&": "&amp;", "<": "&lt;", ">": "&gt;",
-            '"': "&quot;", "'": "&#39;"
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
         })[c]);
     }
 
@@ -33,8 +37,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         return `<span class="status ${css}">${escapeHTML(status)}</span>`;
     }
 
-    if (!db) {
-        showMessage("Supabase connection not found.", "error");
+    if (!db || !table || !editForm) {
+        showMessage("Required page elements or Supabase connection are missing.", "error");
         return;
     }
 
@@ -75,15 +79,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // ==========================================
-    // CREATE PIN FIELDS AUTOMATICALLY
+    // CREATE PIN FIELDS
     // ==========================================
-
-    const editForm = $("editForm");
-
-    if (!editForm) {
-        showMessage("Edit form not found in all-students.html.", "error");
-        return;
-    }
 
     if (!$("editPin")) {
         const pinBox = document.createElement("div");
@@ -96,6 +93,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     id="editPin"
                     inputmode="numeric"
                     maxlength="12"
+                    autocomplete="new-password"
                     placeholder="Leave blank to keep current PIN"
                 >
 
@@ -105,53 +103,17 @@ document.addEventListener("DOMContentLoaded", async function () {
                     id="editConfirmPin"
                     inputmode="numeric"
                     maxlength="12"
+                    autocomplete="new-password"
                     placeholder="Confirm new PIN"
                 >
 
-                <small>Leave both PIN fields blank if you do not want to change the PIN.</small>
+                <small>
+                    Leave both PIN fields blank to keep the existing PIN.
+                </small>
             </div>
         `;
 
         editForm.appendChild(pinBox);
-    }
-
-    // ==========================================
-    // HASH PIN - SAME METHOD AS REGISTRATION
-    // ==========================================
-
-    function bytesToHex(bytes) {
-        return Array.from(bytes)
-            .map(b => b.toString(16).padStart(2, "0"))
-            .join("");
-    }
-
-    async function hashPIN(pin) {
-        const encoder = new TextEncoder();
-
-        const salt = crypto.getRandomValues(new Uint8Array(16));
-
-        const keyMaterial = await crypto.subtle.importKey(
-            "raw",
-            encoder.encode(pin),
-            "PBKDF2",
-            false,
-            ["deriveBits"]
-        );
-
-        const hash = await crypto.subtle.deriveBits(
-            {
-                name: "PBKDF2",
-                salt: salt,
-                iterations: 310000,
-                hash: "SHA-256"
-            },
-            keyMaterial,
-            256
-        );
-
-        return "pbkdf2-sha256$310000$" +
-            bytesToHex(salt) + "$" +
-            bytesToHex(new Uint8Array(hash));
     }
 
     // ==========================================
@@ -192,7 +154,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     // STATISTICS
     // ==========================================
 
-    function updateStatistics() {
+    async function updateStatistics() {
 
         if ($("activeCount")) {
             $("activeCount").textContent =
@@ -209,7 +171,20 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         if ($("deletedCount")) {
-            $("deletedCount").textContent = "Recycle Bin";
+            try {
+                const { count, error } = await db
+                    .from("students")
+                    .select("id", { count: "exact", head: true })
+                    .not("deleted_at", "is", null);
+
+                if (error) throw error;
+
+                $("deletedCount").textContent = count ?? 0;
+
+            } catch (error) {
+                $("deletedCount").textContent = "—";
+                console.error("Recycle Bin count:", error.message);
+            }
         }
     }
 
@@ -277,7 +252,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                 <td>${statusBadge(s.status)}</td>
                 <td>
                     <div class="actions">
-
                         <button class="gold"
                             data-action="edit"
                             data-id="${escapeHTML(s.id)}">
@@ -295,7 +269,6 @@ document.addEventListener("DOMContentLoaded", async function () {
                             data-id="${escapeHTML(s.id)}">
                             Delete
                         </button>
-
                     </div>
                 </td>
             </tr>
@@ -322,12 +295,11 @@ document.addEventListener("DOMContentLoaded", async function () {
         $("editConfirmPin").value = "";
 
         $("editPanel").classList.remove("hidden");
-
         $("editPanel").scrollIntoView({ behavior: "smooth" });
     }
 
     // ==========================================
-    // SAVE STUDENT DETAILS AND OPTIONAL PIN
+    // SAVE STUDENT DETAILS AND OPTIONAL BCRYPT PIN
     // ==========================================
 
     editForm.addEventListener("submit", async function(event) {
@@ -345,6 +317,16 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (!studentId || !fullName || !className) {
             showMessage("Complete all required student details.", "error");
+            return;
+        }
+
+        if (!["Male", "Female"].includes($("editSex").value)) {
+            showMessage("Select a valid student sex.", "error");
+            return;
+        }
+
+        if (!["active", "inactive"].includes($("editStatus").value)) {
+            showMessage("Select a valid student status.", "error");
             return;
         }
 
@@ -372,10 +354,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             $("updateButton").disabled = true;
             $("updateButton").textContent = "Saving...";
 
-            if (pin) {
-                updateData.pin_hash = await hashPIN(pin);
-            }
-
+            // First update ordinary student details.
             const { data, error } = await db
                 .from("students")
                 .update(updateData)
@@ -386,17 +365,48 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (error) throw error;
 
             if (!data || data.length === 0) {
-                throw new Error("No student record was updated. Check administrator permissions.");
+                throw new Error("Student details were not updated. Check administrator permissions.");
             }
 
-            showMessage("Student details updated successfully.", "success");
+            // Change PIN only through the bcrypt database function.
+            if (pin) {
+                const { data: pinResult, error: pinError } = await db.rpc(
+                    "dsms_update_student_pin",
+                    {
+                        p_student_uuid: id,
+                        p_pin: pin
+                    }
+                );
+
+                if (pinError) {
+                    throw new Error(
+                        "Student details were saved, but PIN update failed: " +
+                        pinError.message
+                    );
+                }
+
+                if (!pinResult || pinResult.success !== true) {
+                    throw new Error(
+                        "Student details were saved, but PIN update was not confirmed."
+                    );
+                }
+            }
+
+            showMessage(
+                pin
+                    ? "Student details and PIN updated successfully."
+                    : "Student details updated successfully.",
+                "success"
+            );
 
             $("editPanel").classList.add("hidden");
 
             await loadStudents();
 
         } catch (error) {
-            showMessage("Update failed: " + error.message, "error");
+            showMessage("Update result: " + error.message, "error");
+
+            await loadStudents();
 
         } finally {
             $("updateButton").disabled = false;
@@ -439,7 +449,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
 
             showMessage("Student status updated successfully.", "success");
-
             await loadStudents();
 
         } catch (error) {
@@ -448,8 +457,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // ==========================================
-    // DELETE STUDENT - SAFE SOFT DELETE
-    // RESULTS ARE NOT DELETED
+    // SAFE SOFT DELETE
     // ==========================================
 
     async function deleteStudent(id) {
@@ -523,24 +531,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     $("refreshButton").addEventListener("click", loadStudents);
 
     // ==========================================
-    // PAGE LINKS
+    // START
     // ==========================================
-
-    const dashboardLink = document.querySelector(
-        'a[href="adml.html"]'
-    );
-
-    if (dashboardLink) {
-        dashboardLink.href = "adml.html";
-    }
-
-    const recycleLink = document.querySelector(
-        'a[href="recycle-bin.html"]'
-    );
-
-    if (recycleLink) {
-        recycleLink.href = "recycle-bin.html";
-    }
 
     await loadStudents();
 

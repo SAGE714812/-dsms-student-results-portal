@@ -2,7 +2,7 @@
 // ==============================================
 // DSMS RESULTS PORTAL
 // MANAGE SUBJECTS
-// CLASS-BASED SUBJECT MANAGEMENT
+// SUBJECT STATISTICS AND CLASS ASSIGNMENTS
 // ==============================================
 
 document.addEventListener("DOMContentLoaded", async function () {
@@ -17,18 +17,30 @@ document.addEventListener("DOMContentLoaded", async function () {
     const classSelect = $("classId");
     const filterClass = $("filterClass");
     const cancelButton = $("cancelButton");
+    const searchSubject = $("searchSubject");
 
     let classes = [];
     let subjects = [];
+    let assignments = [];
 
     // ==========================================
     // CHECK REQUIRED HTML ELEMENTS
     // ==========================================
 
     const required = [
-        "subjectForm", "subjectTable", "message",
-        "saveButton", "classId", "filterClass",
-        "subjectUuid", "subjectName", "cancelButton"
+        "subjectForm",
+        "subjectTable",
+        "message",
+        "saveButton",
+        "classId",
+        "filterClass",
+        "subjectUuid",
+        "subjectName",
+        "cancelButton",
+        "totalSubjects",
+        "activeSubjects",
+        "inactiveSubjects",
+        "searchSubject"
     ];
 
     for (const id of required) {
@@ -117,6 +129,23 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // ==========================================
+    // CLASS ASSIGNMENT SUMMARY DISPLAY
+    // ==========================================
+
+    const classHint = document.querySelector(".class-hint");
+
+    const assignmentSummary = document.createElement("p");
+    assignmentSummary.style.marginTop = "10px";
+    assignmentSummary.style.fontWeight = "bold";
+    assignmentSummary.style.color = "#10264b";
+    assignmentSummary.textContent =
+        "Assigned subjects in selected class: 0";
+
+    if (classHint) {
+        classHint.appendChild(assignmentSummary);
+    }
+
+    // ==========================================
     // LOAD CLASSES
     // ==========================================
 
@@ -169,12 +198,89 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // ==========================================
+    // LOAD SUBJECT ASSIGNMENTS
+    // FROM class_subjects TABLE
+    // ==========================================
+
+    async function loadAssignments() {
+
+        const { data, error } = await db
+            .from("class_subjects")
+            .select("class_name,subject_id");
+
+        if (error) throw error;
+
+        assignments = data || [];
+    }
+
+    // ==========================================
+    // UPDATE SUBJECT STATISTICS
+    // ==========================================
+
+    function updateStatistics() {
+
+        const total = subjects.length;
+
+        const active = subjects.filter(
+            s => s.is_active === true
+        ).length;
+
+        const inactive = subjects.filter(
+            s => s.is_active === false
+        ).length;
+
+        $("totalSubjects").textContent = total;
+        $("activeSubjects").textContent = active;
+        $("inactiveSubjects").textContent = inactive;
+    }
+
+    // ==========================================
+    // COUNT DISTINCT ASSIGNED SUBJECTS
+    // FOR SELECTED CLASS
+    // ==========================================
+
+    function updateAssignmentSummary() {
+
+        const selectedClassId = filterClass.value;
+
+        if (!selectedClassId) {
+            assignmentSummary.textContent =
+                "Assigned subjects in selected class: 0";
+            return;
+        }
+
+        const selectedClass = classes.find(c =>
+            String(c.id) === String(selectedClassId)
+        );
+
+        if (!selectedClass) return;
+
+        const className = selectedClass.class_name
+            .trim()
+            .toLowerCase();
+
+        const assignedSubjectIds = new Set(
+            assignments
+                .filter(a =>
+                    String(a.class_name || "")
+                        .trim()
+                        .toLowerCase() === className
+                )
+                .map(a => a.subject_id)
+        );
+
+        assignmentSummary.textContent =
+            "Assigned subjects in " +
+            selectedClass.class_name +
+            ": " +
+            assignedSubjectIds.size;
+    }
+
+    // ==========================================
     // LOAD SUBJECTS
     // ==========================================
 
     async function loadSubjects() {
-
-        const selectedClass = filterClass.value;
 
         table.innerHTML =
             '<tr><td colspan="5">Loading subjects...</td></tr>';
@@ -194,12 +300,8 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         subjects = data || [];
 
+        updateStatistics();
         displaySubjects();
-
-        // Preserve selected class after refreshing
-        if (selectedClass) {
-            filterClass.value = selectedClass;
-        }
     }
 
     // ==========================================
@@ -215,17 +317,33 @@ document.addEventListener("DOMContentLoaded", async function () {
             table.innerHTML =
                 '<tr><td colspan="5">Select a class to view subjects.</td></tr>';
 
+            updateAssignmentSummary();
             return;
         }
 
-        const filtered = subjects.filter(s =>
-            String(s.class_id) === String(selectedClass)
-        );
+        const searchText = searchSubject.value
+            .trim()
+            .toLowerCase();
+
+        const filtered = subjects.filter(s => {
+
+            const matchesClass =
+                String(s.class_id) === String(selectedClass);
+
+            const matchesSearch =
+                String(s.subject_name || "")
+                    .toLowerCase()
+                    .includes(searchText);
+
+            return matchesClass && matchesSearch;
+        });
+
+        updateAssignmentSummary();
 
         if (!filtered.length) {
 
             table.innerHTML =
-                '<tr><td colspan="5">No subjects registered for this class yet.</td></tr>';
+                '<tr><td colspan="5">No matching subjects found for this class.</td></tr>';
 
             return;
         }
@@ -342,8 +460,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         saveButton.textContent = "Saving...";
 
         try {
-
-            // Check duplicate only within this class
 
             let duplicateQuery = db
                 .from("subjects")
@@ -507,6 +623,14 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
     // ==========================================
+    // SUBJECT SEARCH
+    // ==========================================
+
+    searchSubject.addEventListener("input", function() {
+        displaySubjects();
+    });
+
+    // ==========================================
     // CANCEL EDIT
     // ==========================================
 
@@ -524,6 +648,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
 
         await loadClasses();
+        await loadAssignments();
         await loadSubjects();
 
     } catch (error) {

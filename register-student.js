@@ -1,7 +1,7 @@
-
 // ==============================================
 // DSMS RESULTS PORTAL
 // STUDENT REGISTRATION MODULE
+// BCRYPT VERSION
 // ==============================================
 
 document.addEventListener("DOMContentLoaded", async function () {
@@ -23,28 +23,26 @@ document.addEventListener("DOMContentLoaded", async function () {
     const formMessage =
         document.getElementById("formMessage");
 
-    // ==========================================
-    // CHECK DATABASE CONNECTION
-    // ==========================================
+    function showMessage(message, type) {
+        formMessage.textContent = message;
+        formMessage.className = "message " + type;
+    }
 
+    // CHECK DATABASE CONNECTION
     if (!db) {
-        accessMessage.innerHTML =
-            "<h2>Connection Error</h2><p>Supabase connection not found. Check supabase.js.</p>";
+        accessMessage.textContent =
+            "Database connection failed. Check supabase.js.";
         return;
     }
 
-    // ==========================================
-    // VERIFY ADMINISTRATOR LOGIN
-    // ==========================================
-
+    // VERIFY ADMINISTRATOR
     try {
 
-        const { data: sessionData, error: sessionError } =
-            await db.auth.getSession();
+        const { data, error } = await db.auth.getSession();
 
-        if (sessionError) throw sessionError;
+        if (error) throw error;
 
-        const user = sessionData.session?.user;
+        const user = data.session?.user;
 
         if (!user) {
             window.location.href = "adml.html";
@@ -71,92 +69,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     } catch (error) {
 
-        accessMessage.innerHTML =
-            "<h2>Access Error</h2><p>" +
-            escapeHTML(error.message) +
-            "</p>";
+        accessMessage.textContent =
+            "Access error: " + error.message;
 
         return;
     }
 
-    // ==========================================
-    // SAFE MESSAGE DISPLAY
-    // ==========================================
-
-    function escapeHTML(value) {
-        return String(value).replace(/[&<>"']/g, function (char) {
-            return {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            }[char];
-        });
-    }
-
-    function showMessage(message, type) {
-        formMessage.textContent = message;
-        formMessage.className = "message " + type;
-    }
-
-    // ==========================================
-    // SECURE PIN HASHING
-    // ==========================================
-
-    async function hashStudentPIN(pin) {
-
-        if (!window.crypto?.subtle) {
-            throw new Error(
-                "Secure PIN hashing requires HTTPS or localhost."
-            );
-        }
-
-        const encoder = new TextEncoder();
-
-        const salt = window.crypto.getRandomValues(
-            new Uint8Array(16)
-        );
-
-        const key = await window.crypto.subtle.importKey(
-            "raw",
-            encoder.encode(pin),
-            "PBKDF2",
-            false,
-            ["deriveBits"]
-        );
-
-        const iterations = 310000;
-
-        const hash = await window.crypto.subtle.deriveBits(
-            {
-                name: "PBKDF2",
-                salt: salt,
-                iterations: iterations,
-                hash: "SHA-256"
-            },
-            key,
-            256
-        );
-
-        function toHex(buffer) {
-            return Array.from(new Uint8Array(buffer))
-                .map(byte => byte.toString(16).padStart(2, "0"))
-                .join("");
-        }
-
-        return (
-            "pbkdf2-sha256$" +
-            iterations + "$" +
-            toHex(salt) + "$" +
-            toHex(hash)
-        );
-    }
-
-    // ==========================================
     // REGISTER STUDENT
-    // ==========================================
-
     studentForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
@@ -185,27 +104,26 @@ document.addEventListener("DOMContentLoaded", async function () {
         formMessage.className = "message";
         formMessage.textContent = "";
 
-        // Validate fields
         if (!studentId || !fullName || !className) {
-            showMessage("Please complete all required fields.", "error");
+            showMessage("Complete all required fields.", "error");
             return;
         }
 
         if (!/^\d{6,12}$/.test(pin)) {
             showMessage(
-                "PIN must contain between 6 and 12 digits.",
+                "PIN must contain 6 to 12 digits.",
                 "error"
             );
             return;
         }
 
         if (pin !== confirmPin) {
-            showMessage("The PIN entries do not match.", "error");
+            showMessage("PIN entries do not match.", "error");
             return;
         }
 
         if (!["Male", "Female"].includes(sex)) {
-            showMessage("Please select the student's sex.", "error");
+            showMessage("Select the student's sex.", "error");
             return;
         }
 
@@ -219,24 +137,17 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         try {
 
-            // Hash the PIN before saving
-            const pinHash = await hashStudentPIN(pin);
-
-            // Save student to Supabase
-            const { data, error } = await db
-                .from("students")
-                .insert([
-                    {
-                        student_id: studentId,
-                        full_name: fullName,
-                        class_name: className,
-                        pin_hash: pinHash,
-                        sex: sex,
-                        status: status
-                    }
-                ])
-                .select("id, student_id, full_name")
-                .single();
+            const { data, error } = await db.rpc(
+                "dsms_register_student",
+                {
+                    p_student_id: studentId,
+                    p_full_name: fullName,
+                    p_class_name: className,
+                    p_pin: pin,
+                    p_sex: sex,
+                    p_status: status
+                }
+            );
 
             if (error) throw error;
 
@@ -252,22 +163,18 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         } catch (error) {
 
-            console.error("Student registration error:", error);
+            console.error("Registration error:", error);
 
             if (error.code === "23505") {
-
                 showMessage(
                     "This Student ID is already registered.",
                     "error"
                 );
-
             } else {
-
                 showMessage(
                     "Registration failed: " + error.message,
                     "error"
                 );
-
             }
 
         } finally {

@@ -1,10 +1,4 @@
 
-// ======================================================
-// DELIGHT STARDOM MODEL SCHOOL
-// INDIVIDUAL STUDENT RESULT - MASTER SCRIPT
-// Correct signatures, positions and printing
-// ======================================================
-
 document.addEventListener("DOMContentLoaded", async function () {
 
     const db = window.dsmsSupabase;
@@ -13,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     const periodSelect = $("periodSelect");
     const classSelect = $("classSelect");
     const studentSelect = $("studentSelect");
-    const resultSection = $("resultSection");
+    const reportCard = $("reportCard");
     const resultTable = $("resultTable");
     const message = $("message");
 
@@ -22,6 +16,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     let students = [];
     let currentStudent = null;
     let currentPeriod = null;
+    let loading = false;
 
     const SCHOOL_LOGO = "assets/dsms-logo.jpeg";
     const PRINCIPAL_SIGNATURE = "assets/principal-signature.png";
@@ -34,26 +29,19 @@ document.addEventListener("DOMContentLoaded", async function () {
         "KG 2": "M. Samuel",
         "NURSERY 1": "M. Samuel",
         "NURSERY 2": "E. Eniola",
-
         "PRIMARY 1": "E. Eniola",
         "PRIMARY 2": "E. Esther",
-        "PRIMARY 4": "K. Keji",
-
         "JSS1": "E. Esther",
         "JSS 1": "E. Esther",
-
+        "PRIMARY 4": "K. Keji",
         "JSS2": "A. Alabi",
         "JSS 2": "A. Alabi",
-
         "JSS3": "A. Alabi",
         "JSS 3": "A. Alabi",
-
         "SSS1": "A. Afeez",
         "SSS 1": "A. Afeez",
-
         "SSS2": "S. Sodiq",
         "SSS 2": "S. Sodiq",
-
         "SSS3": "S. Sodiq",
         "SSS 3": "S. Sodiq"
     };
@@ -67,47 +55,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     function getTeacherSignature(className) {
         return teacherAssignments[getClassKey(className)] || "";
-    }
-
-    // ==================================================
-    // IMAGE LOADING
-    // ==================================================
-
-    function loadReportImages() {
-
-        const logo = $("schoolLogo");
-        const principal = $("principalSignature");
-
-        logo.src = SCHOOL_LOGO;
-
-        logo.onerror = function () {
-            console.error("School logo not found:", SCHOOL_LOGO);
-            this.style.display = "none";
-
-            const fallback = $("logoFallback");
-            if (fallback) fallback.style.display = "flex";
-        };
-
-        logo.onload = function () {
-            const fallback = $("logoFallback");
-            if (fallback) fallback.style.display = "none";
-
-            this.style.display = "block";
-        };
-
-        principal.src = PRINCIPAL_SIGNATURE;
-
-        principal.onerror = function () {
-            console.error(
-                "Principal signature not found:",
-                PRINCIPAL_SIGNATURE
-            );
-            this.style.display = "none";
-        };
-
-        principal.onload = function () {
-            this.style.display = "block";
-        };
     }
 
     // ==================================================
@@ -143,7 +90,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function ordinal(position) {
-
         if (position % 100 >= 11 && position % 100 <= 13) {
             return position + "th";
         }
@@ -156,12 +102,77 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     }
 
+    function resetResult() {
+        currentStudent = null;
+        currentPeriod = null;
+
+        reportCard.classList.add("hidden");
+
+        resultTable.innerHTML =
+            '<tr><td colspan="7">No result loaded.</td></tr>';
+
+        const fields = [
+            "studentName",
+            "admissionNumber",
+            "studentClass",
+            "academicSession",
+            "academicTerm",
+            "studentPosition",
+            "teacherComment",
+            "principalComment",
+            "teacherSignature",
+            "reportPeriod"
+        ];
+
+        fields.forEach(id => {
+            if ($(id)) $(id).textContent = "-";
+        });
+
+        [
+            "subjectCount",
+            "overallTotal",
+            "averageScore"
+        ].forEach(id => {
+            if ($(id)) $(id).textContent = "0";
+        });
+    }
+
+    // ==================================================
+    // REPORT IMAGES
+    // ==================================================
+
+    function loadReportImages() {
+        const logo = $("schoolLogo");
+        const principal = $("principalSignature");
+
+        logo.src = SCHOOL_LOGO;
+
+        logo.onerror = function () {
+            this.style.display = "none";
+            $("logoFallback").style.display = "flex";
+        };
+
+        logo.onload = function () {
+            $("logoFallback").style.display = "none";
+            this.style.display = "block";
+        };
+
+        principal.src = PRINCIPAL_SIGNATURE;
+
+        principal.onerror = function () {
+            this.style.display = "none";
+        };
+
+        principal.onload = function () {
+            this.style.display = "block";
+        };
+    }
+
     // ==================================================
     // AUTOMATIC COMMENTS
     // ==================================================
 
     function getTeacherComment(average) {
-
         if (average >= 80)
             return "An outstanding performance. Keep up the excellent work and continue to maintain this high standard.";
 
@@ -181,7 +192,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     function getPrincipalComment(average) {
-
         if (average >= 80)
             return "Excellent result! We commend your hard work, discipline and dedication. Keep striving for greater excellence. God bless you.";
 
@@ -201,99 +211,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     // ==================================================
-    // RESET REPORT
-    // ==================================================
-
-    function resetResult() {
-
-        currentStudent = null;
-        currentPeriod = null;
-
-        resultSection.classList.add("hidden");
-
-        resultTable.innerHTML =
-            '<tr><td colspan="7">No result loaded.</td></tr>';
-
-        const textFields = [
-            "studentName",
-            "admissionNumber",
-            "studentClass",
-            "academicSession",
-            "academicTerm",
-            "studentPosition",
-            "teacherComment",
-            "principalComment",
-            "teacherSignature",
-            "reportPeriod"
-        ];
-
-        textFields.forEach(id => {
-            if ($(id)) $(id).textContent = "-";
-        });
-
-        [
-            "subjectCount",
-            "overallTotal",
-            "averageScore"
-        ].forEach(id => {
-            if ($(id)) $(id).textContent = "0";
-        });
-    }
-
-    // ==================================================
-    // VERIFY HTML ELEMENTS
-    // ==================================================
-
-    const requiredElements = [
-        "periodSelect",
-        "classSelect",
-        "studentSelect",
-        "resultTable",
-        "message",
-        "resultSection",
-        "studentName",
-        "admissionNumber",
-        "studentClass",
-        "academicSession",
-        "academicTerm",
-        "studentPosition",
-        "teacherSignature",
-        "teacherComment",
-        "principalComment",
-        "reportPeriod",
-        "subjectCount",
-        "overallTotal",
-        "averageScore",
-        "viewButton",
-        "refreshButton",
-        "printButton",
-        "schoolLogo",
-        "principalSignature"
-    ];
-
-    for (const id of requiredElements) {
-        if (!$(id)) {
-            console.error("Missing HTML element:", id);
-            return;
-        }
-    }
-
-    if (!db) {
-        showMessage(
-            "Supabase connection not found. Check supabase.js.",
-            "error"
-        );
-        return;
-    }
-
-    loadReportImages();
-
-    // ==================================================
     // ADMINISTRATOR VERIFICATION
     // ==================================================
 
-    try {
-
+    async function verifyAdmin() {
         const { data: sessionData, error: sessionError } =
             await db.auth.getSession();
 
@@ -302,8 +223,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         const user = sessionData.session?.user;
 
         if (!user) {
-            location.href = "adml.html";
-            return;
+            window.location.href = "adml.html";
+            return false;
         }
 
         const { data: admin, error } = await db
@@ -316,17 +237,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (!admin) {
             await db.auth.signOut();
-            location.href = "adml.html";
-            return;
+            window.location.href = "adml.html";
+            return false;
         }
 
-    } catch (error) {
-
-        showMessage(
-            "Administrator verification failed: " + error.message,
-            "error"
-        );
-        return;
+        return true;
     }
 
     // ==================================================
@@ -334,13 +249,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     // ==================================================
 
     async function loadPeriods() {
-
         periodSelect.innerHTML =
             '<option value="">Loading periods...</option>';
 
         const { data, error } = await db
             .from("academic_periods")
-            .select("id,academic_session,term,is_current")
+            .select("id, academic_session, term, is_current")
             .order("created_at", { ascending: false });
 
         if (error) throw error;
@@ -351,11 +265,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             '<option value="">Select Academic Period</option>';
 
         periods.forEach(period => {
-
             const option = document.createElement("option");
 
             option.value = period.id;
-
             option.textContent =
                 period.academic_session + " - " + period.term +
                 (period.is_current ? " (Current)" : "");
@@ -365,7 +277,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const current = periods.find(p => p.is_current);
 
-        if (current) periodSelect.value = current.id;
+        if (current) {
+            periodSelect.value = current.id;
+        }
     }
 
     // ==================================================
@@ -373,13 +287,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     // ==================================================
 
     async function loadClasses() {
-
         classSelect.innerHTML =
             '<option value="">Loading classes...</option>';
 
         const { data, error } = await db
             .from("classes")
-            .select("id,class_name,is_active")
+            .select("id, class_name, is_active")
             .eq("is_active", true)
             .order("class_name");
 
@@ -391,7 +304,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             '<option value="">Select Class</option>';
 
         classes.forEach(cls => {
-
             const option = document.createElement("option");
 
             option.value = cls.class_name;
@@ -406,11 +318,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     // ==================================================
 
     async function loadStudents() {
-
         const className = classSelect.value;
 
         studentSelect.disabled = true;
-
         students = [];
 
         resetResult();
@@ -426,8 +336,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const { data, error } = await db
             .from("students")
-            .select("id,student_id,full_name,class_name,status,deleted_at")
+            .select("id, student_id, full_name, class_name, status")
             .eq("class_name", className)
+            .eq("status", "active")
             .is("deleted_at", null)
             .order("full_name");
 
@@ -439,11 +350,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             '<option value="">Select Student</option>';
 
         students.forEach(student => {
-
             const option = document.createElement("option");
 
             option.value = student.id;
-
             option.textContent =
                 student.full_name + " (" + student.student_id + ")";
 
@@ -454,27 +363,27 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (!students.length) {
             studentSelect.innerHTML =
-                '<option value="">No students found</option>';
+                '<option value="">No active students found</option>';
         }
     }
 
     // ==================================================
-    // CALCULATE CLASS POSITION
+    // CALCULATE POSITION USING APPROVED RESULTS ONLY
     // ==================================================
 
     async function calculatePosition(student, period) {
-
-        const studentIds = students.map(s => String(s.id));
+        const studentIds = students.map(s => s.id);
 
         if (!studentIds.length) return "Pending";
 
         const { data, error } = await db
             .from("results")
-            .select("student_id,score,assessment_type")
+            .select("student_id, score")
             .in("student_id", studentIds)
             .eq("academic_session", period.academic_session)
             .eq("term", period.term)
-            .eq("assessment_type", "full_term");
+            .eq("assessment_type", "full_term")
+            .eq("approved", true);
 
         if (error) throw error;
 
@@ -483,7 +392,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         const totals = {};
 
         data.forEach(record => {
-
             const id = String(record.student_id);
             const score = Number(record.score);
 
@@ -502,13 +410,14 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const ranking = Object.entries(totals)
             .filter(([id, value]) =>
-                studentIds.includes(id) && value.subjects > 0
+                studentIds.map(String).includes(id) &&
+                value.subjects > 0
             )
             .map(([id, value]) => ({
                 id,
-                total: value.total
+                average: value.total / value.subjects
             }))
-            .sort((a, b) => b.total - a.total);
+            .sort((a, b) => b.average - a.average);
 
         const studentRank = ranking.find(
             item => item.id === String(student.id)
@@ -516,20 +425,19 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (!studentRank) return "Pending";
 
-        // Equal totals share the same position.
-
         const position = ranking.filter(
-            item => item.total > studentRank.total
+            item => item.average > studentRank.average
         ).length + 1;
 
         return ordinal(position);
     }
 
     // ==================================================
-    // LOAD INDIVIDUAL RESULT
+    // LOAD INDIVIDUAL STUDENT RESULT
     // ==================================================
 
     async function loadStudentResult() {
+        if (loading) return;
 
         clearMessage();
         resetResult();
@@ -538,7 +446,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         const periodId = periodSelect.value;
 
         if (!studentId || !periodId || !classSelect.value) {
-
             showMessage(
                 "Select academic period, class and student.",
                 "error"
@@ -555,24 +462,17 @@ document.addEventListener("DOMContentLoaded", async function () {
         );
 
         if (!student || !period) {
-
-            showMessage(
-                "Invalid student or academic period.",
-                "error"
-            );
+            showMessage("Invalid student or academic period.", "error");
             return;
         }
 
-        $("viewButton").disabled = true;
+        loading = true;
+        $("viewReportButton").disabled = true;
         $("refreshButton").disabled = true;
 
-        showMessage(
-            "Loading student's examination result...",
-            "status"
-        );
+        showMessage("Loading approved examination results...", "status");
 
         try {
-
             const { data, error } = await db
                 .from("results")
                 .select(`
@@ -593,22 +493,21 @@ document.addEventListener("DOMContentLoaded", async function () {
                 .eq("academic_session", period.academic_session)
                 .eq("term", period.term)
                 .eq("assessment_type", "full_term")
+                .eq("approved", true)
                 .order("subject");
 
             if (error) throw error;
 
             if (!data || !data.length) {
                 showMessage(
-                    "No generated result found for this student.",
+                    "No approved result is available for this student and academic period.",
                     "error"
                 );
                 return;
             }
 
-            // VALIDATE SCORES
-
+            // Validate the approved records before displaying them.
             for (const record of data) {
-
                 const ca = Number(record.ca_score);
                 const exam = Number(record.exam_score);
                 const total = Number(record.score);
@@ -632,12 +531,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
                 if (Math.abs(ca + exam - total) > 0.011) {
                     throw new Error(
-                        "Score mismatch in " + record.subject
+                        "CA, examination and total scores do not agree in " +
+                        record.subject
                     );
                 }
             }
-
-            // SUMMARY
 
             const overallTotal = data.reduce(
                 (sum, record) => sum + Number(record.score),
@@ -645,8 +543,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             );
 
             const average = overallTotal / data.length;
-
-            // POSITION
 
             const position = await calculatePosition(student, period);
 
@@ -659,42 +555,41 @@ document.addEventListener("DOMContentLoaded", async function () {
             $("academicSession").textContent =
                 period.academic_session;
 
-            $("academicTerm").textContent =
-                period.term;
+            $("academicTerm").textContent = period.term;
 
             $("reportPeriod").textContent =
                 period.academic_session + " | " + period.term;
 
             $("studentPosition").textContent = position;
 
+            // UPDATE REPORT TITLE TO MATCH SELECTED TERM
+
+            const reportTitle = document.querySelector(".report-title h2");
+
+            if (reportTitle) {
+                reportTitle.textContent =
+                    period.term.toUpperCase() + " EXAMINATION RESULT";
+            }
+
             // SUBJECT TABLE
-            // Keep the existing seven-column report layout.
 
-            resultTable.innerHTML = data.map((record, index) => {
-
-                return `
-                    <tr>
-                        <td>${index + 1}</td>
-                        <td>${escapeHTML(record.subject)}</td>
-                        <td>${formatScore(record.ca_score)}</td>
-                        <td>${formatScore(record.exam_score)}</td>
-                        <td><strong>${formatScore(record.score)}</strong></td>
-                        <td>${escapeHTML(record.grade)}</td>
-                        <td>${escapeHTML(record.remark)}</td>
-                    </tr>
-                `;
-
-            }).join("");
+            resultTable.innerHTML = data.map((record, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${escapeHTML(record.subject)}</td>
+                    <td>${formatScore(record.ca_score)}</td>
+                    <td>${formatScore(record.exam_score)}</td>
+                    <td><strong>${formatScore(record.score)}</strong></td>
+                    <td>${escapeHTML(record.grade)}</td>
+                    <td>${escapeHTML(record.remark)}</td>
+                </tr>
+            `).join("");
 
             // SUMMARY
 
             $("subjectCount").textContent = data.length;
-
-            $("overallTotal").textContent =
-                formatScore(overallTotal);
-
-            $("averageScore").textContent =
-                average.toFixed(2);
+            $("overallTotal").textContent = formatScore(overallTotal);
+            $("averageScore").textContent = average.toFixed(2);
 
             // COMMENTS
 
@@ -712,21 +607,17 @@ document.addEventListener("DOMContentLoaded", async function () {
             $("teacherSignature").textContent =
                 signature || "Signature pending";
 
-            // PRINCIPAL SIGNATURE IMAGE
-            // Loaded from assets/principal-signature.png.
-
             currentStudent = student;
             currentPeriod = period;
 
-            resultSection.classList.remove("hidden");
+            reportCard.classList.remove("hidden");
 
             showMessage(
-                "Student examination report generated successfully.",
+                "Approved student examination report loaded successfully.",
                 "success"
             );
 
         } catch (error) {
-
             resetResult();
 
             console.error("Result loading error:", error);
@@ -737,9 +628,45 @@ document.addEventListener("DOMContentLoaded", async function () {
             );
 
         } finally {
-
-            $("viewButton").disabled = false;
+            loading = false;
+            $("viewReportButton").disabled = false;
             $("refreshButton").disabled = false;
+        }
+    }
+
+    // ==================================================
+    // PRINT REPORT
+    // ==================================================
+
+    async function printReport() {
+        if (!currentStudent || !currentPeriod) {
+            showMessage(
+                "Load a student result before printing.",
+                "error"
+            );
+            return;
+        }
+
+        const printButton = $("printReportButton");
+
+        printButton.disabled = true;
+
+        try {
+            // Allow the browser to finish rendering the report.
+            await new Promise(resolve => requestAnimationFrame(resolve));
+
+            window.print();
+
+        } catch (error) {
+            console.error("Print error:", error);
+
+            showMessage(
+                "Unable to open the print window. Please try again.",
+                "error"
+            );
+
+        } finally {
+            printButton.disabled = false;
         }
     }
 
@@ -748,7 +675,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     // ==================================================
 
     classSelect.addEventListener("change", async function () {
-
         clearMessage();
 
         try {
@@ -771,7 +697,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         clearMessage();
     });
 
-    $("viewButton").addEventListener(
+    $("viewReportButton").addEventListener(
         "click",
         loadStudentResult
     );
@@ -781,79 +707,29 @@ document.addEventListener("DOMContentLoaded", async function () {
         loadStudentResult
     );
 
-    // ==================================================
-    // PRINT REPORT
-    // ==================================================
-
-    $("printButton").addEventListener("click", async function () {
-
-        if (!currentStudent || !currentPeriod) {
-
-            showMessage(
-                "Load a student result before printing.",
-                "error"
-            );
-
-            return;
-        }
-
-        const images = [
-            $("schoolLogo"),
-            $("principalSignature")
-        ];
-
-        $("printButton").disabled = true;
-
-        try {
-
-            await Promise.all(
-                images.map(img => {
-
-                    if (img.complete && img.naturalWidth > 0) {
-                        return Promise.resolve();
-                    }
-
-                    return new Promise((resolve, reject) => {
-
-                        img.onload = resolve;
-
-                        img.onerror = () => reject(
-                            new Error(
-                                "An image could not load: " + img.src
-                            )
-                        );
-
-                    });
-                })
-            );
-
-            window.print();
-
-        } catch (error) {
-
-            console.error(error);
-
-            showMessage(
-                "Check the logo and principal signature files in assets before printing.",
-                "error"
-            );
-
-        } finally {
-
-            $("printButton").disabled = false;
-        }
-    });
+    $("printReportButton").addEventListener(
+        "click",
+        printReport
+    );
 
     // ==================================================
     // INITIALIZE
     // ==================================================
 
     try {
+        if (!db) {
+            throw new Error(
+                "Supabase connection not found. Check supabase.js."
+            );
+        }
 
-        showMessage(
-            "Connecting to results database...",
-            "status"
-        );
+        showMessage("Verifying administrator access...", "status");
+
+        const isAdmin = await verifyAdmin();
+
+        if (!isAdmin) return;
+
+        loadReportImages();
 
         await loadPeriods();
         await loadClasses();
@@ -862,8 +738,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         clearMessage();
 
     } catch (error) {
-
-        console.error(error);
+        console.error("Initialization error:", error);
 
         showMessage(
             "Initialization failed: " + error.message,

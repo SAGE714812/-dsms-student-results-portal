@@ -1,7 +1,6 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
-    const supabase = window.dsmsSupabase;
+    const db = window.dsmsSupabase;
 
     const loginForm = document.getElementById("studentLoginForm");
     const studentIdInput = document.getElementById("studentId");
@@ -9,9 +8,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const loginButton = document.getElementById("loginButton");
     const message = document.getElementById("message");
 
-    if (!supabase) {
-        message.textContent = "Database connection failed. Please try again.";
-        message.className = "message error";
+    function showMessage(text, type) {
+        message.textContent = text;
+        message.className = "message " + type;
+    }
+
+    if (!db) {
+        showMessage("Database connection failed.", "error");
+        return;
+    }
+
+    if (!loginForm || !studentIdInput || !studentPinInput ||
+        !loginButton || !message) {
+        console.error("Student login HTML elements are missing.");
         return;
     }
 
@@ -22,68 +31,62 @@ document.addEventListener("DOMContentLoaded", () => {
         const student_id = studentIdInput.value.trim().toUpperCase();
         const pin = studentPinInput.value.trim();
 
-        if (!student_id || !pin) {
-            showMessage("Enter your Student ID and PIN.", "error");
+        if (!student_id || !/^\d{6,12}$/.test(pin)) {
+            showMessage("Enter your correct Student ID and PIN.", "error");
             return;
         }
 
         loginButton.disabled = true;
-        loginButton.textContent = "PLEASE WAIT...";
-        showMessage("Verifying your details...", "success");
+        loginButton.textContent = "VERIFYING...";
+
+        showMessage("Verifying your login details...", "status");
 
         try {
 
-            // Call the secure Supabase Edge Function
-            const { data, error } = await supabase.functions.invoke(
-                "student-login",
+            const { data, error } = await db.functions.invoke(
+                "bright-service",
                 {
                     body: {
-                        student_id: student_id,
-                        pin: pin
+                        action: "student_login",
+                        student_id,
+                        pin
                     }
                 }
             );
 
             if (error) {
-                console.error("Login error:", error);
-                throw new Error("Unable to verify login. Check your details and try again.");
-            }
-
-            if (
-                !data ||
-                !data.access_token ||
-                !data.refresh_token ||
-                !data.student
-            ) {
+                console.error("Function error:", error);
                 throw new Error(
-                    data?.message || "Invalid Student ID or PIN."
+                    "Unable to contact the results server. Please try again."
                 );
             }
 
-            // Establish authenticated Supabase session
-            const { error: sessionError } = await supabase.auth.setSession({
-                access_token: data.access_token,
-                refresh_token: data.refresh_token
-            });
-
-            if (sessionError) {
-                throw sessionError;
+            if (!data || !data.success || !data.student) {
+                throw new Error(
+                    data?.message || "Incorrect Student ID or PIN."
+                );
             }
 
-            // Save student information for the dashboard
             sessionStorage.setItem(
                 "dsmsStudent",
                 JSON.stringify(data.student)
             );
 
-            showMessage("Login successful! Opening your dashboard...", "success");
+            sessionStorage.setItem(
+                "dsmsStudentResults",
+                JSON.stringify(data.results || [])
+            );
 
-            // Open student dashboard
+            showMessage(
+                "Login successful. Opening your dashboard...",
+                "success"
+            );
+
             window.location.href = "student-dashboard.html";
 
         } catch (error) {
 
-            console.error("Student login failed:", error);
+            console.error("Student login error:", error);
 
             showMessage(
                 error.message || "Login failed. Please try again.",
@@ -92,14 +95,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             loginButton.disabled = false;
             loginButton.textContent = "STUDENT LOGIN";
-
         }
 
     });
-
-    function showMessage(text, type) {
-        message.textContent = text;
-        message.className = "message " + type;
-    }
 
 });

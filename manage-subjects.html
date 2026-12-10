@@ -28,7 +28,7 @@ header p{color:#f3d77e;font-size:13px}
 
 main{
     width:94%;
-    max-width:1050px;
+    max-width:1100px;
     margin:30px auto;
 }
 
@@ -85,6 +85,35 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 .submit{margin-top:20px;width:100%}
 
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:20px;
+}
+
+.stat-card{
+    background:white;
+    padding:20px;
+    border-radius:9px;
+    border-left:5px solid #10264b;
+    box-shadow:0 4px 15px #0000000b;
+}
+
+.stat-card.active-card{border-left-color:#176b35}
+.stat-card.inactive-card{border-left-color:#a52828}
+
+.stat-card p{
+    color:#667085;
+    font-size:13px;
+    margin-bottom:10px;
+}
+
+.stat-card strong{
+    font-size:27px;
+    color:#10264b;
+}
+
 .table-wrap{
     overflow-x:auto;
     margin-top:20px;
@@ -93,7 +122,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 table{
     width:100%;
     border-collapse:collapse;
-    min-width:650px;
+    min-width:750px;
 }
 
 th,td{
@@ -148,6 +177,13 @@ th{background:#10264b;color:white}
     line-height:1.5;
 }
 
+.search-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+    margin-top:15px;
+}
+
 footer{
     text-align:center;
     padding:25px;
@@ -155,7 +191,9 @@ footer{
     font-size:12px;
 }
 
-@media(max-width:550px){
+@media(max-width:650px){
+    .stats{grid-template-columns:1fr}
+    .search-row{grid-template-columns:1fr}
     .panel{padding:18px}
 }
 </style>
@@ -170,6 +208,27 @@ footer{
 
 <main>
 
+<!-- SUBJECT STATISTICS -->
+<section class="stats">
+
+    <div class="stat-card">
+        <p>Total Registered Subjects</p>
+        <strong id="totalSubjects">0</strong>
+    </div>
+
+    <div class="stat-card active-card">
+        <p>Active Subjects</p>
+        <strong id="activeSubjects">0</strong>
+    </div>
+
+    <div class="stat-card inactive-card">
+        <p>Inactive Subjects</p>
+        <strong id="inactiveSubjects">0</strong>
+    </div>
+
+</section>
+
+<!-- ADD AND EDIT SUBJECT -->
 <section class="panel">
 
     <div class="topbar">
@@ -210,20 +269,35 @@ footer{
 
 </section>
 
-
+<!-- REGISTERED SUBJECTS -->
 <section class="panel">
 
     <h2>Registered Subjects</h2>
 
-    <label for="filterClass">Select Class to View Registered Subjects</label>
+    <div class="search-row">
 
-    <select id="filterClass">
-        <option value="">Loading classes...</option>
-    </select>
+        <div>
+            <label for="filterClass">Select Class</label>
+            <select id="filterClass">
+                <option value="">Loading classes...</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="searchSubject">Search Subject</label>
+            <input
+                type="search"
+                id="searchSubject"
+                placeholder="Type subject name..."
+            >
+        </div>
+
+    </div>
 
     <div class="class-hint">
-        Select a class above to view only the subjects registered for that class.
-        This keeps the subject list organised even when the school has many classes.
+        Select a class to view its registered subjects.
+        Subject assignment counts will be based on the
+        class_subjects assignment table.
     </div>
 
     <div class="table-wrap">

@@ -8,188 +8,50 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
-font-family:Arial,sans-serif;
-background:#f2f5fa;
-color:#17233d;
-}
-
-header{
-background:#10264b;
-color:white;
-text-align:center;
-padding:23px;
-border-bottom:5px solid #d6ad45;
-}
-
+body{font-family:Arial,sans-serif;background:#f2f5fa;color:#17233d}
+header{background:#10264b;color:white;text-align:center;padding:23px;border-bottom:5px solid #d6ad45}
 header h1{font-size:22px;margin-bottom:7px}
 header p{color:#f3d77e;font-size:13px}
-
-main{
-width:95%;
-max-width:1150px;
-margin:30px auto;
-}
-
-.panel{
-background:white;
-padding:24px;
-border-radius:10px;
-margin-bottom:20px;
-box-shadow:0 4px 15px #0000000b;
-}
-
-h2{color:#10264b;margin-bottom:18px}
-
-.topbar{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:12px;
-flex-wrap:wrap;
-}
-
-label{
-display:block;
-font-weight:bold;
-margin:15px 0 8px;
-font-size:14px;
-}
-
-select{
-width:100%;
-padding:12px;
-border:1px solid #ccd3df;
-border-radius:6px;
-font-size:14px;
-background:white;
-}
-
-button,.btn{
-padding:12px 16px;
-border:0;
-border-radius:6px;
-background:#10264b;
-color:white;
-font-weight:bold;
-cursor:pointer;
-text-decoration:none;
-font-size:13px;
-}
-
-button:disabled{
-opacity:.5;
-cursor:not-allowed;
-}
-
+main{width:95%;max-width:1200px;margin:30px auto}
+.panel{background:white;padding:24px;border-radius:10px;margin-bottom:20px;box-shadow:0 4px 15px #0000000b}
+h2{color:#10264b;margin-bottom:15px;font-size:20px}
+h3{color:#10264b;margin-bottom:12px;font-size:16px}
+p{line-height:1.6;font-size:14px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+label{display:block;font-weight:bold;margin:15px 0 8px;font-size:14px}
+select,input{width:100%;padding:12px;border:1px solid #ccd3df;border-radius:6px;font-size:14px;background:white}
+button,.btn{padding:12px 16px;border:0;border-radius:6px;background:#10264b;color:white;font-weight:bold;cursor:pointer;text-decoration:none;font-size:13px;display:inline-block}
+button:disabled{opacity:.5;cursor:not-allowed}
 .grey{background:#667085}
 .green{background:#176b35}
-
-.form-grid{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:15px;
-}
-
-.info,.warning{
-margin-top:15px;
-padding:13px;
-border-radius:6px;
-font-size:13px;
-line-height:1.6;
-}
-
-.info{
-background:#eaf1fc;
-color:#10264b;
-}
-
-.warning{
-background:#fff5df;
-color:#805600;
-}
-
-.table-wrap{
-overflow-x:auto;
-margin-top:20px;
-}
-
-table{
-width:100%;
-border-collapse:collapse;
-min-width:650px;
-}
-
-th,td{
-text-align:left;
-padding:12px;
-border-bottom:1px solid #e1e6ef;
-font-size:13px;
-}
-
-th{
-background:#10264b;
-color:white;
-}
-
-.summary{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
-gap:15px;
-margin-top:20px;
-}
-
-.summary div{
-background:#f2f5fa;
-padding:15px;
-border-radius:7px;
-}
-
-.summary strong{
-display:block;
-color:#10264b;
-font-size:23px;
-margin-top:7px;
-}
-
-.message{
-display:none;
-margin-top:15px;
-padding:12px;
-border-radius:6px;
-font-size:13px;
-line-height:1.5;
-}
-
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.info,.warning{margin-top:15px;padding:13px;border-radius:6px;font-size:13px;line-height:1.6}
+.info{background:#eaf1fc;color:#10264b}
+.warning{background:#fff5df;color:#805600}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin-top:20px}
+.summary-card{background:#f2f5fa;padding:17px;border-radius:7px}
+.summary-card span{font-size:13px;color:#667085}
+.summary-card strong{display:block;color:#10264b;font-size:25px;margin-top:8px}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e1e6ef;font-size:13px}
+th{background:#10264b;color:white}
+.student-picker{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}
+.student-card{background:#f2f5fa;border-radius:8px;padding:16px;margin-top:18px}
+.student-card p{margin:5px 0}
+.message{display:none;margin-top:15px;padding:12px;border-radius:6px;font-size:13px;line-height:1.5}
 .success{display:block;background:#e7f6ec;color:#176b35}
 .error{display:block;background:#fdecec;color:#a52828}
 .status{display:block;background:#eaf1fc;color:#10264b}
-
-.action-buttons{
-display:flex;
-gap:10px;
-flex-wrap:wrap;
-margin-top:20px;
-}
-
-.generate{
-width:100%;
-padding:15px;
-margin-top:20px;
-background:#176b35;
-font-size:15px;
-}
-
-footer{
-text-align:center;
-padding:25px;
-color:#667085;
-font-size:12px;
-}
-
-@media(max-width:600px){
-.form-grid{grid-template-columns:1fr}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.ready{background:#e7f6ec;color:#176b35}
+.missing{background:#fff1dc;color:#805600}
+.generate{width:100%;padding:15px;margin-top:20px;background:#176b35;font-size:15px}
+.action-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.empty{text-align:center;color:#667085;padding:25px}
+footer{text-align:center;padding:25px;color:#667085;font-size:12px}
+@media(max-width:650px){
+.form-grid,.student-picker{grid-template-columns:1fr}
 .panel{padding:16px}
 .topbar{align-items:flex-start}
 }
@@ -197,7 +59,6 @@ font-size:12px;
 </head>
 
 <body>
-
 <header>
 <h1>DELIGHT STARDOM MODEL SCHOOL</h1>
 <p>Chosen and Destined for Greatness</p>
@@ -206,134 +67,134 @@ font-size:12px;
 <main>
 
 <section class="panel">
-
 <div class="topbar">
 <h2>Generate Student Results</h2>
 <a href="adml.html" class="btn">Back to Dashboard</a>
 </div>
 
-<p>
-Select the academic period and class to generate students' results.
-</p>
+<p>Select the academic period and class to prepare students' results.</p>
 
 <div class="form-grid">
-
 <div>
 <label for="periodSelect">Academic Session and Term</label>
 <select id="periodSelect">
 <option value="">Loading academic periods...</option>
 </select>
 </div>
-
 <div>
 <label for="classSelect">Select Class</label>
 <select id="classSelect">
 <option value="">Loading classes...</option>
 </select>
 </div>
-
 </div>
 
 <div class="info">
 <strong>Result calculation:</strong><br>
 CA Score + Examination Score = Total Score (100).<br>
-There is no separate maximum limit for CA or Examination.
-Only the combined score must not exceed 100.
+The combined score must not exceed 100. There is no separate maximum limit for CA or Examination.
 </div>
 
 <div class="warning">
-<strong>Important:</strong>
-Ensure that all students' subject scores have been entered correctly
-before generating results. Existing results are updated using the
-student, session, term, assessment type and subject.
+<strong>Important:</strong> Check the class overview and inspect individual student scores before generating results. Existing approved results will not be overwritten.
 </div>
 
 <div id="message" class="message" role="status"></div>
-
 </section>
 
 <section class="panel">
+<h2>Class Overview</h2>
+<p id="classInfo">Select an academic period and class, then load the preview.</p>
 
-<div class="topbar">
-<h2>Result Generation Preview</h2>
-
-<button type="button" class="grey" id="previewButton">
-Load Preview
-</button>
+<div class="summary">
+<div class="summary-card">
+<span>Total Students</span>
+<strong id="totalStudents">0</strong>
+</div>
+<div class="summary-card">
+<span>Students Ready</span>
+<strong id="resultsReady">0</strong>
+</div>
+<div class="summary-card">
+<span>Subjects in Class</span>
+<strong id="totalSubjects">0</strong>
+</div>
 </div>
 
-<p id="classInfo">
-Select an academic period and class to view the result preview.
-</p>
-
 <div class="table-wrap">
-
 <table>
-
 <thead>
 <tr>
 <th>S/N</th>
 <th>Student Name</th>
-<th>Admission No.</th>
-<th>Subjects Scored</th>
-<th>Total Score</th>
+<th>Student ID</th>
+<th>Subjects Recorded</th>
 <th>Average</th>
-<th>Status</th>
+<th>Preview Status</th>
 </tr>
 </thead>
-
 <tbody id="resultTable">
-
-<tr>
-<td colspan="7">No result preview available.</td>
-</tr>
-
+<tr><td colspan="6" class="empty">No preview loaded yet.</td></tr>
 </tbody>
-
 </table>
-
 </div>
 
-<div class="summary">
+<div class="action-buttons">
+<button type="button" id="previewReportButton">Load Class Preview</button>
+<button type="button" class="grey" id="refreshButton">Refresh Preview</button>
+</div>
+</section>
 
+<section class="panel">
+<h2>Individual Student Preview</h2>
+<p>Select a student to view their subjects and scores. Only the selected student's subject records will appear below.</p>
+
+<div class="student-picker">
 <div>
-Total Students
-<strong id="totalStudents">0</strong>
+<label for="studentSearch">Search Student</label>
+<input type="search" id="studentSearch" placeholder="Type student name or ID">
 </div>
-
 <div>
-Results Ready
-<strong id="resultsReady">0</strong>
+<label for="studentSelect">Select Student</label>
+<select id="studentSelect" disabled>
+<option value="">Load the class preview first</option>
+</select>
+</div>
 </div>
 
-<div>
-Subjects Recorded
-<strong id="totalSubjects">0</strong>
-</div>
+<div id="studentInfo" class="student-card" style="display:none"></div>
 
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>S/N</th>
+<th>Subject</th>
+<th>CA Score</th>
+<th>Exam Score</th>
+<th>Total</th>
+<th>Grade</th>
+<th>Remark</th>
+</tr>
+</thead>
+<tbody id="studentPreviewTable">
+<tr><td colspan="7" class="empty">Select a student to view individual scores.</td></tr>
+</tbody>
+</table>
 </div>
+</section>
 
-<button
-type="button"
-class="generate"
-id="generateButton"
-disabled
->
-Generate Results
+<section class="panel">
+<h2>Generate Class Results</h2>
+<p>When all students are ready, use the button below to generate results for the entire selected class. Generated results will remain pending approval.</p>
+
+<button type="button" class="generate" id="generateButton" disabled>
+Generate Results for This Class
 </button>
 
 <div class="action-buttons">
-
-<button type="button" class="grey" id="refreshButton">
-Refresh Preview
-</button>
-
-<a href="adml.html" class="btn">
-Return to Dashboard
-</a>
-
+<a href="adml.html" class="btn">Return to Dashboard</a>
 </div>
-
 </section>
 
 </main>
@@ -345,6 +206,5 @@ Return to Dashboard
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 <script src="generate-results.js"></script>
-
 </body>
 </html>

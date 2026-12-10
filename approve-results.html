@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSMS | Approve Results</title>
+<style>
+:root{
+  --navy:#10264b;
+  --navy2:#183967;
+  --gold:#d6ad45;
+  --bg:#f2f5fa;
+  --text:#17233d;
+  --muted:#667085;
+  --border:#e1e6ef;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:var(--navy);
+  color:white;
+  padding:22px 5%;
+  border-bottom:5px solid var(--gold);
+}
+header h1{font-size:21px;margin-bottom:6px}
+header p{color:#f3d77e;font-size:13px}
+main{
+  width:94%;
+  max-width:1150px;
+  margin:30px auto;
+}
+.back{
+  display:inline-block;
+  color:var(--navy);
+  text-decoration:none;
+  font-weight:bold;
+  margin-bottom:20px;
+}
+h2{color:var(--navy);margin-bottom:8px}
+.intro{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:22px;
+}
+.panel{
+  background:white;
+  padding:22px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  margin-bottom:20px;
+}
+.filters{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:16px;
+}
+label{
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:8px;
+}
+select{
+  width:100%;
+  padding:12px;
+  border:1px solid #ccd3df;
+  border-radius:7px;
+  font-size:14px;
+  background:white;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:14px;
+}
+.stat{
+  background:#f8f9fc;
+  border-left:4px solid var(--gold);
+  padding:17px;
+  border-radius:7px;
+}
+.stat p{font-size:12px;color:var(--muted);margin-bottom:8px}
+.stat h3{font-size:24px;color:var(--navy)}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:750px;
+}
+th,td{
+  padding:12px 10px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  font-size:13px;
+}
+th{
+  background:var(--navy);
+  color:white;
+  white-space:nowrap;
+}
+tr:hover td{background:#f8faff}
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+button{
+  border:0;
+  border-radius:7px;
+  padding:13px 20px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.refresh{
+  background:#e8edf5;
+  color:var(--navy);
+}
+.approve{
+  background:#167647;
+  color:white;
+}
+.message{
+  margin-top:15px;
+  font-size:14px;
+  line-height:1.6;
+}
+.error{color:#b42318}
+.success{color:#167647}
+.muted{color:var(--muted)}
+.notice{
+  background:#fff8e6;
+  border:1px solid #f0d68d;
+  padding:14px;
+  border-radius:7px;
+  color:#654d13;
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:18px;
+}
+.hidden{display:none!important}
+footer{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(max-width:600px){
+  header{text-align:center}
+  .panel{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>DELIGHT STARDOM MODEL SCHOOL</h1>
+  <p>Chosen and Destined for Greatness</p>
+</header>
+
+<main>
+  <a class="back" href="adml.html">← Back to Admin Dashboard</a>
+
+  <h2>Approve Generated Results</h2>
+  <p class="intro">
+    Review generated student results before approving them for publication.
+    Only approved results become available through the student results portal.
+  </p>
+
+  <div class="notice">
+    <strong>Important:</strong> Approval publishes the selected class's
+    pending results for the selected academic session and term.
+    Check the scores carefully before approving.
+  </div>
+
+  <section class="panel">
+    <div class="filters">
+      <div>
+        <label for="periodSelect">Academic Session and Term</label>
+        <select id="periodSelect">
+          <option value="">Loading periods...</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="classSelect">Class</label>
+        <select id="classSelect">
+          <option value="">Loading classes...</option>
+        </select>
+      </div>
+    </div>
+    <p id="pageMessage" class="message" role="status"></p>
+  </section>
+
+  <section class="panel">
+    <div class="stats">
+      <div class="stat">
+        <p>Students with pending results</p>
+        <h3 id="studentCount">0</h3>
+      </div>
+      <div class="stat">
+        <p>Pending subject results</p>
+        <h3 id="resultCount">0</h3>
+      </div>
+      <div class="stat">
+        <p>Results approved in this action</p>
+        <h3 id="approvedCount">0</h3>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3 style="color:#10264b;margin-bottom:15px">
+      Results Awaiting Approval
+    </h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Student Name</th>
+            <th>Subject</th>
+            <th>CA</th>
+            <th>Exam</th>
+            <th>Total</th>
+            <th>Grade</th>
+            <th>Remark</th>
+          </tr>
+        </thead>
+        <tbody id="resultsTable">
+          <tr>
+            <td colspan="8">Select a session, term and class.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="refresh" id="refreshButton">
+        Refresh Results
+      </button>
+      <button type="button" class="approve" id="approveButton" disabled>
+        Approve Selected Class Results
+      </button>
+    </div>
+
+    <p id="actionMessage" class="message" role="status"></p>
+  </section>
+</main>
+
+<footer>
+  &copy; 2026 Delight Stardom Model School. All Rights Reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="approve-results.js"></script>
+</body>
+</html>

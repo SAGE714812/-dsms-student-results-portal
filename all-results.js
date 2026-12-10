@@ -308,6 +308,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     .eq("academic_session", period.academic_session)
                     .eq("term", period.term)
                     .eq("assessment_type", "full_term")
+                    .eq("approved", true)
                     .order("subject")
 
             );
@@ -785,7 +786,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         displayResults
     );
 
-    $("printButton").addEventListener(
+    $("- printReportButton").addEventListener(
         "click",
         function() {
 
