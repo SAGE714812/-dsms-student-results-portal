@@ -2,165 +2,180 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSMS | Student Results Portal</title>
 
-  <title>DSMS | Online Results Portal</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f5fa;
+    color: #17233d;
+    min-height: 100vh;
+}
 
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f5fa;
-      color: #17233d;
-      min-height: 100vh;
-    }
+header {
+    background: #10264b;
+    color: white;
+    text-align: center;
+    padding: 28px 15px;
+    border-bottom: 5px solid #d6ad45;
+}
 
-    header {
-      background: #10264b;
-      color: white;
-      text-align: center;
-      padding: 28px 15px;
-      border-bottom: 5px solid #d6ad45;
-    }
+header img {
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
 
-    header h1 {
-      font-size: 25px;
-      margin-bottom: 8px;
-    }
+header h1 {
+    font-size: 23px;
+    margin-bottom: 8px;
+}
 
-    header p {
-      color: #f3d77e;
-      font-size: 14px;
-    }
+header p {
+    color: #f3d77e;
+    font-size: 14px;
+}
 
-    main {
-      width: 90%;
-      max-width: 430px;
-      margin: 55px auto;
-    }
+main {
+    width: 90%;
+    max-width: 430px;
+    margin: 55px auto;
+}
 
-    .login-box {
-      background: white;
-      padding: 30px 25px;
-      border-radius: 10px;
-      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
-    }
+.login-box {
+    background: white;
+    padding: 30px 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
 
-    .login-box h2 {
-      text-align: center;
-      margin-bottom: 10px;
-      color: #10264b;
-    }
+.login-box h2 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #10264b;
+}
 
-    .login-box .intro {
-      text-align: center;
-      color: #667085;
-      font-size: 14px;
-      margin-bottom: 25px;
-    }
+.intro {
+    text-align: center;
+    color: #667085;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
 
-    label {
-      display: block;
-      margin: 15px 0 7px;
-      font-weight: bold;
-      font-size: 14px;
-    }
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
 
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #ccd3df;
-      border-radius: 6px;
-      font-size: 16px;
-    }
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd3df;
+    border-radius: 6px;
+    font-size: 16px;
+}
 
-    button {
-      width: 100%;
-      margin-top: 22px;
-      padding: 14px;
-      background: #10264b;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    background: #10264b;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-    button:hover {
-      background: #1c3c70;
-    }
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 
-    footer {
-      text-align: center;
-      color: #667085;
-      font-size: 12px;
-      padding: 20px;
-    }
-  </style>
+.message {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.error { color: #c62828; }
+.success { color: #16803c; }
+.status { color: #10264b; }
+
+footer {
+    text-align: center;
+    color: #667085;
+    font-size: 12px;
+    padding: 20px;
+}
+</style>
 </head>
 
 <body>
 
-  <header>
+<header>
+    <img src="assets/dsms-logo.jpeg" alt="DSMS Logo">
     <h1>DELIGHT STARDOM MODEL SCHOOL</h1>
     <p>Chosen and Destined for Greatness</p>
-  </header>
+</header>
 
-  <main>
+<main>
     <section class="login-box">
 
-      <h2>Student Results Portal</h2>
+        <h2>Student Results Portal</h2>
 
-      <p class="intro">
-        Enter your Student ID and PIN to access your result.
-      </p>
+        <p class="intro">
+            Enter your Student ID and PIN to access your result.
+        </p>
 
-      <form id="studentLoginForm">
+        <form id="studentLoginForm">
 
-        <label for="studentId">Student ID</label>
+            <label for="studentId">Student ID</label>
+            <input
+                type="text"
+                id="studentId"
+                placeholder="Enter your Student ID"
+                required
+            >
 
-        <input
-          type="text"
-          id="studentId"
-          placeholder="Enter your Student ID"
-          required
-        >
+            <label for="studentPin">PIN</label>
+            <input
+                type="password"
+                id="studentPin"
+                placeholder="Enter your PIN"
+                required
+            >
 
-        <label for="pin">PIN</label>
+            <button type="submit" id="loginButton">
+                STUDENT LOGIN
+            </button>
 
-        <input
-          type="password"
-          id="pin"
-          placeholder="Enter your PIN"
-          required
-        >
+            <div id="message" class="message"></div>
 
-        <button type="submit">View Result</button>
-
-      </form>
+        </form>
 
     </section>
-  </main>
+</main>
 
-  <footer>
+<footer>
     &copy; 2026 Delight Stardom Model School
-  </footer>
+</footer>
 
-  <!-- SUPABASE LIBRARY -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- DSMS SUPABASE CONNECTION -->
-  <script src="supabase.js"></script>
-
-  <!-- DATABASE CONNECTION TEST -->
-  <script src="test-connection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="student-login.js"></script>
 
 </body>
 </html>
