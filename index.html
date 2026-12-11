@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DSMS | Student Results Portal</title>
+
+<title>DSMS | Student Result Portal</title>
 
 <style>
 * {
@@ -13,165 +14,298 @@
     padding: 0;
 }
 
+:root {
+    --navy: #102c50;
+    --blue: #1b4778;
+    --gold: #d5aa42;
+    --light: #f3f6fb;
+    --text: #1e293b;
+    --muted: #718096;
+}
+
 body {
-    font-family: Arial, sans-serif;
-    background: #f2f5fa;
-    color: #17233d;
     min-height: 100vh;
+    min-height: 100dvh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:
+        radial-gradient(circle at 10% 10%, rgba(213,170,66,.18), transparent 30%),
+        linear-gradient(135deg, #08172d, #123b68 65%, #087a72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
 }
 
-header {
-    background: #10264b;
-    color: white;
+.login-container {
+    width: 100%;
+    max-width: 480px;
+}
+
+.login-card {
+    background: #fff;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px rgba(0,0,0,.28);
+}
+
+.gold-line {
+    height: 7px;
+    background: linear-gradient(90deg, #a77b19, #f3d477, #b88b2b);
+}
+
+.card-content {
+    padding: 38px 42px 30px;
     text-align: center;
-    padding: 28px 15px;
-    border-bottom: 5px solid #d6ad45;
 }
 
-header img {
-    width: 85px;
-    height: 85px;
+.logo {
+    width: 112px;
+    height: 112px;
     object-fit: contain;
-    margin-bottom: 10px;
+    display: block;
+    margin: 0 auto 17px;
 }
 
-header h1 {
+.school-name {
+    color: var(--navy);
     font-size: 23px;
-    margin-bottom: 8px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: .3px;
 }
 
-header p {
-    color: #f3d77e;
-    font-size: 14px;
+.motto {
+    color: #a77b19;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 9px;
+    letter-spacing: .4px;
 }
 
-main {
-    width: 90%;
-    max-width: 430px;
-    margin: 55px auto;
-}
-
-.login-box {
-    background: white;
-    padding: 30px 25px;
+.heading-divider {
+    width: 55px;
+    height: 3px;
+    background: var(--gold);
+    margin: 25px auto;
     border-radius: 10px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
 }
 
-.login-box h2 {
-    text-align: center;
-    margin-bottom: 10px;
-    color: #10264b;
+.portal-title {
+    color: var(--navy);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .7px;
 }
 
-.intro {
-    text-align: center;
-    color: #667085;
+.portal-description {
+    color: var(--muted);
     font-size: 14px;
-    margin-bottom: 25px;
+    margin-top: 9px;
+    margin-bottom: 28px;
+}
+
+.form-group {
+    text-align: left;
+    margin-bottom: 19px;
 }
 
 label {
     display: block;
-    margin: 15px 0 7px;
-    font-weight: bold;
-    font-size: 14px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.input-wrap {
+    position: relative;
 }
 
 input {
     width: 100%;
-    padding: 13px;
-    border: 1px solid #ccd3df;
-    border-radius: 6px;
-    font-size: 16px;
+    height: 54px;
+    padding: 0 15px;
+    border: 1px solid #dbe2ec;
+    border-radius: 11px;
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: .2s;
+}
+
+input:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(27,71,120,.10);
+}
+
+input::placeholder {
+    color: #a0aaba;
 }
 
 button {
     width: 100%;
-    margin-top: 22px;
-    padding: 14px;
-    background: #10264b;
-    color: white;
+    height: 55px;
     border: none;
-    border-radius: 6px;
-    font-size: 16px;
-    font-weight: bold;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
     cursor: pointer;
+    margin-top: 8px;
+    box-shadow: 0 7px 17px rgba(16,44,80,.20);
+    transition: .2s;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #087a55, #07946a);
+    transform: translateY(-1px);
 }
 
 button:disabled {
-    opacity: 0.6;
+    opacity: .6;
     cursor: not-allowed;
+    transform: none;
 }
 
 .message {
-    margin-top: 15px;
-    text-align: center;
-    font-size: 14px;
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
 }
 
-.error { color: #c62828; }
-.success { color: #16803c; }
-.status { color: #10264b; }
+.error {
+    color: #dc2626;
+}
 
-footer {
-    text-align: center;
-    color: #667085;
-    font-size: 12px;
+.success {
+    color: #15803d;
+}
+
+.footer {
+    background: #f7f9fc;
+    border-top: 1px solid #edf0f5;
     padding: 20px;
+    text-align: center;
+    color: #718096;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.footer strong {
+    color: var(--navy);
+}
+
+@media(max-width: 480px) {
+    body {
+        padding: 15px;
+    }
+
+    .card-content {
+        padding: 32px 24px 27px;
+    }
+
+    .logo {
+        width: 100px;
+        height: 100px;
+    }
+
+    .school-name {
+        font-size: 20px;
+    }
+
+    .portal-title {
+        font-size: 20px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<header>
-    <img src="assets/dsms-logo.jpeg" alt="DSMS Logo">
-    <h1>DELIGHT STARDOM MODEL SCHOOL</h1>
-    <p>Chosen and Destined for Greatness</p>
-</header>
+<div class="login-container">
 
-<main>
-    <section class="login-box">
+    <div class="login-card">
 
-        <h2>Student Results Portal</h2>
+        <div class="gold-line"></div>
 
-        <p class="intro">
-            Enter your Student ID and PIN to access your result.
-        </p>
+        <div class="card-content">
 
-        <form id="studentLoginForm">
-
-            <label for="studentId">Student ID</label>
-            <input
-                type="text"
-                id="studentId"
-                placeholder="Enter your Student ID"
-                required
+            <img
+                src="assets/dsms-logo.jpeg"
+                class="logo"
+                alt="Delight Stardom Model School Logo"
             >
 
-            <label for="studentPin">PIN</label>
-            <input
-                type="password"
-                id="studentPin"
-                placeholder="Enter your PIN"
-                required
-            >
+            <h1 class="school-name">
+                DELIGHT STARDOM MODEL SCHOOL
+            </h1>
 
-            <button type="submit" id="loginButton">
-                STUDENT LOGIN
-            </button>
+            <p class="motto">
+                CHOSEN AND DESTINED FOR GREATNESS
+            </p>
 
-            <div id="message" class="message"></div>
+            <div class="heading-divider"></div>
 
-        </form>
+            <h2 class="portal-title">
+                STUDENT RESULT PORTAL
+            </h2>
 
-    </section>
-</main>
+            <p class="portal-description">
+                Welcome! Sign in to view your academic results.
+            </p>
 
-<footer>
-    &copy; 2026 Delight Stardom Model School
-</footer>
+            <form id="studentLoginForm">
+
+                <div class="form-group">
+                    <label for="studentId">STUDENT ID</label>
+
+                    <input
+                        type="text"
+                        id="studentId"
+                        placeholder="Enter your Student ID"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="studentPin">STUDENT PIN</label>
+
+                    <input
+                        type="password"
+                        id="studentPin"
+                        placeholder="Enter your PIN"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" id="loginButton">
+                    STUDENT LOGIN
+                </button>
+
+                <div id="message" class="message"></div>
+
+            </form>
+
+        </div>
+
+        <div class="footer">
+            <strong>Prepare. Excel. Succeed.</strong>
+            <br>
+            © Delight Stardom Model School
+            <br>
+            Ibadan, Nigeria
+        </div>
+
+    </div>
+
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
