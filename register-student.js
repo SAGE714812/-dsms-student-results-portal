@@ -1,7 +1,8 @@
+
 // ==============================================
 // DSMS RESULTS PORTAL
 // STUDENT REGISTRATION MODULE
-// BCRYPT VERSION
+// UPPERCASE LETTER PASSWORD VERSION
 // ==============================================
 
 document.addEventListener("DOMContentLoaded", async function () {
@@ -23,6 +24,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     const formMessage =
         document.getElementById("formMessage");
 
+    const pinInput = document.getElementById("pin");
+    const confirmPinInput = document.getElementById("confirmPin");
+
     function showMessage(message, type) {
         formMessage.textContent = message;
         formMessage.className = "message " + type;
@@ -34,6 +38,18 @@ document.addEventListener("DOMContentLoaded", async function () {
             "Database connection failed. Check supabase.js.";
         return;
     }
+
+    // PASSWORD INPUT: UPPERCASE LETTERS ONLY
+    [pinInput, confirmPinInput].forEach(function (input) {
+        input.setAttribute("type", "text");
+        input.setAttribute("autocomplete", "off");
+        input.setAttribute("pattern", "[A-Z]+");
+        input.setAttribute("title", "Use uppercase letters only.");
+
+        input.addEventListener("input", function () {
+            input.value = input.value.toUpperCase().replace(/[^A-Z]/g, "");
+        });
+    });
 
     // VERIFY ADMINISTRATOR
     try {
@@ -92,11 +108,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         const sex =
             document.getElementById("sex").value;
 
-        const pin =
-            document.getElementById("pin").value;
+        const pin = pinInput.value;
 
-        const confirmPin =
-            document.getElementById("confirmPin").value;
+        const confirmPin = confirmPinInput.value;
 
         const status =
             document.getElementById("status").value;
@@ -109,16 +123,16 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
-        if (!/^\d{6,12}$/.test(pin)) {
+        if (!/^[A-Z]+$/.test(pin)) {
             showMessage(
-                "PIN must contain 6 to 12 digits.",
+                "Password must contain uppercase letters only.",
                 "error"
             );
             return;
         }
 
         if (pin !== confirmPin) {
-            showMessage("PIN entries do not match.", "error");
+            showMessage("Password entries do not match.", "error");
             return;
         }
 
