@@ -184,7 +184,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const confirmation = prompt(
             `PERMANENTLY DELETE ${student.full_name}?\n\n` +
             `This cannot be undone.\n\n` +
-            `Academic records will be protected.\n\n` +
+            `All academic records belonging to this student will also be permanently deleted.\n\n` +
             `Type PERMANENT DELETE to confirm.`
         );
 
